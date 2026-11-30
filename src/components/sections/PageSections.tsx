@@ -140,7 +140,6 @@ function ActionButton({
   label,
 }: {
   action: SectionAction;
-  /** BDS ButtonVariant — `on-color` is the one for brand-filled surfaces. */
   variant?: ComponentProps<typeof Button>['variant'];
   /**
    * Accessible name, when the visible label repeats across a grid — "Learn
@@ -151,7 +150,8 @@ function ActionButton({
   return (
     <Button
       href={action.href}
-      variant={action.variant ?? variant ?? 'primary'}
+      // `on-color` is a surface fix, so it outranks the action's own variant.
+      variant={variant === 'on-color' ? variant : (action.variant ?? variant ?? 'primary')}
       // The original's CTA is 64px (`a.button-primary`, padding 16px block),
       // measured against the rendered export at 1440. BDS's ramp stops at
       // `xl` = --bds-size-1400 = 56px, so `xl` gets the type and padding ramp and

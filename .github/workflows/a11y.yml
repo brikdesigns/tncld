@@ -1,6 +1,7 @@
 name: Accessibility (axe + Playwright)
 
-# WCAG 2.1 AA audit against the Netlify deploy-preview on every PR.
+# WCAG 2.1 AA audit against the Netlify deploy-preview on the `staging` -> `main`
+# promotion PR (ADR-057 D4).
 #
 # The gate itself — host resolution, the preview wait, the Playwright run,
 # ADR-032 grading — is the shared Brik site a11y gate in brik-bds
@@ -9,15 +10,12 @@ name: Accessibility (axe + Playwright)
 
 on:
   pull_request:
-    # BOTH bases. This repo runs a two-site model: task branches PR into
-    # `staging`, and publishing is a separate `staging` -> `main` promotion PR.
-    # Gating only `main` would let every ordinary change through unaudited and
-    # then block the promotion.
+    # The `staging` -> `main` promotion only (ADR-057 D4): the gate blocks the
+    # PR that publishes, not every task PR into `staging`.
     branches:
-      - staging
       - main
 
-  # Manual re-fire, because `axe` is a REQUIRED check on both protected branches
+  # Manual re-fire, because `axe` is a REQUIRED check on `main`
   # and GitHub does not always create the `pull_request` run. On 2026-08-07 it
   # created none at all for 15 of PRs #93-#110 (#111).
   #
