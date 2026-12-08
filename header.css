@@ -482,6 +482,15 @@ input.button-primary[type="submit"] {
   color: #ffffff !important;
 }
 
+/* Inverse (white) primary buttons — the white-text rule above also matched
+   these, making the label invisible on a white fill. Higher specificity
+   (.button-primary.inverse) wins over the rule above. #181818 on white
+   passes AA. Moved here from the Home page head code in Webflow. */
+.button-primary.inverse,
+.button-primary.inverse .text_label-md {
+  color: #181818 !important;
+}
+
 /* Tab headers — text inside .tab-wrapper on blue bg needs same fix. */
 .tab-wrapper a .text_body-md,
 .tab-wrapper a .text_label-md {
