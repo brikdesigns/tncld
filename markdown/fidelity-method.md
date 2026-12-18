@@ -328,6 +328,21 @@ against the rendered export, not from reading CSS or judging a screenshot. The
 multi-theme `tncld.webflow.css` defines `--font-family--body` five times; only
 the computed value tells you which one wins.
 
+**Before spending a session on a short band, ask whether the missing height is
+whitespace or content** — they have opposite fixes. `scripts/fidelity-rhythm.mjs`
+answers it on the same bands as `fidelity-shot.mjs` (tncld#107):
+
+```bash
+node scripts/fidelity-rhythm.mjs --route /about --width 1440 --rebuild-origin http://localhost:3100
+```
+
+It prints `short = ink Δ + white Δ` per band (every delta is orig − rebuild) and
+writes `rhythm.json` beside `report.json`, with the whitespace runs and the owning
+section's computed padding/row-gap on each side. Ink is text and replaced elements
+only; `--backgrounds` adds painted boxes and is the misleading mode, because a
+card's box counts its own padding. It refuses to run if the export server is not
+serving this checkout's file.
+
 What that caught on `/`:
 
 | Claim | Measured |
