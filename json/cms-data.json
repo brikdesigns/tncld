@@ -1727,6 +1727,127 @@
             }
           }
         ]
+      },
+      "training-center": {
+        "images": {
+          "sign": "/images/tncld-training-sign-portrait-4x.webp",
+          "scanReview": "/images/tncld-landscape-2x-12.webp",
+          "waitingRoom": "/images/tncld-office-2-04-landscape-2x.webp"
+        },
+        "sections": [
+          {
+            "type": "hero",
+            "title": "Where Dentists Come to Learn",
+            "eyebrow": "Training Center",
+            "eyebrowIcon": "/images/laser.svg",
+            "body": "At Tennessee Center for Laser Dentistry, our commitment to excellence extends beyond patient care. Adjacent to our practice is an on-site **Training Center** where dentists from across the country come to learn advanced techniques in technology-driven and laser-assisted dentistry."
+          },
+          {
+            "type": "mediaSplit",
+            "title": "Leaders in Modern Dentistry",
+            "paragraphs": [
+              "Our doctors are trusted educators in the dental community, regularly training other professionals on the same technology and techniques we use every day in our practice. Teaching others reinforces our own standards — and reflects the level of expertise and precision we bring to patient care.",
+              "When dentists choose to learn from us, it’s because we don’t just talk about modern dentistry — we practice it."
+            ],
+            "image": "sign",
+            "imageAlt": "Wood wall sign reading Tennessee Centers for Laser Dentistry",
+            "mediaSide": "right",
+            "bodySize": "lg"
+          },
+          {
+            "type": "mediaSplit",
+            "title": "A Purpose-Built Educational Space",
+            "paragraphs": [
+              "Our Training Center is a dedicated, professional environment designed for hands-on learning, lectures, and small-group instruction. The space supports continuing education courses, technology training, and professional collaboration.",
+              "In addition to our own training programs, the Training Center is available to rent for approved educational courses and professional events. If you’re interested in hosting a class, workshop, or training session, we’d be happy to share more details."
+            ],
+            "image": "scanReview",
+            "imageAlt": "A dentist reviews a 3D tooth scan on screen with a person seated in a treatment chair",
+            "mediaSide": "left",
+            "bodySize": "md"
+          },
+          {
+            "type": "inquiry",
+            "image": "waitingRoom",
+            "title": "Interested in Renting the Training Center?",
+            "lede": "Send us a request and we'll be in touch",
+            "formLabel": "Training Center rental request",
+            "submitLabel": "Submit",
+            "email": "info@tncld.com",
+            "emailSubject": "Website — Training Center rental request",
+            "fields": [
+              {
+                "kind": "text",
+                "name": "name",
+                "label": "Name",
+                "autoComplete": "name",
+                "placeholder": "Enter your name"
+              },
+              {
+                "kind": "tel",
+                "name": "phone",
+                "label": "Phone",
+                "required": true,
+                "autoComplete": "tel",
+                "placeholder": "Enter your phone number"
+              },
+              {
+                "kind": "email",
+                "name": "email",
+                "label": "Email",
+                "required": true,
+                "autoComplete": "email",
+                "placeholder": "Enter your email"
+              },
+              {
+                "kind": "date",
+                "name": "preferredDate",
+                "label": "Preferred Date"
+              },
+              {
+                "kind": "textarea",
+                "name": "message",
+                "label": "Message",
+                "rows": 3,
+                "placeholder": "Leave a message"
+              }
+            ],
+            "contact": [
+              {
+                "icon": "email",
+                "label": "Email:",
+                "lines": [
+                  "info@tncld.com"
+                ],
+                "href": "mailto:info@tncld.com"
+              },
+              {
+                "icon": "phone",
+                "label": "Phone",
+                "lines": [
+                  "(615) 595-8070"
+                ],
+                "href": "tel:6155958070"
+              },
+              {
+                "icon": "fax",
+                "label": "Fax",
+                "lines": [
+                  "(615) 595-1832"
+                ]
+              },
+              {
+                "icon": "address",
+                "label": "Address:",
+                "lines": [
+                  "Tennessee Center for Laser Dentistry",
+                  "204 Miller Springs Court, Suite 200",
+                  "Franklin, TN 37064"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     "footer": {

@@ -7,6 +7,7 @@ import type {
   GallerySection,
   HeroSection,
   HomeSection,
+  MediaSplitSection,
   PaymentsSection,
   PrinciplesSection,
   ReviewsEmbedSection,
@@ -19,6 +20,7 @@ import type {
 } from '@/lib/content';
 import { BioCard } from './BioCard';
 import { HeroVideo } from './HeroVideo';
+import { Inquiry } from './Inquiry';
 import { Reveal } from './Reveal';
 import { ReviewsWidget } from './ReviewsWidget';
 import { StoryVideo } from './StoryVideo';
@@ -135,6 +137,10 @@ function renderSection({ section, index }: SectionEntry, images: Record<string, 
       return <StreetView key={key} section={section} />;
     case 'gallery':
       return <Gallery key={key} section={section} images={images} />;
+    case 'mediaSplit':
+      return <MediaSplit key={key} section={section} images={images} />;
+    case 'inquiry':
+      return <Inquiry key={key} section={section} images={images} />;
     case 'cta':
       return <Cta key={key} section={section} images={images} />;
   }
@@ -544,6 +550,53 @@ const GALLERY_ROW = 3;
  * express. Unlike the bands' photography these carry live's own alt text — the
  * gallery is the page's content, not decoration.
  */
+/**
+ * Copy beside a half-bleed portrait photo (tncld#137) — `section_2-column` with
+ * `img-frame-portrait no-border`. Source order follows `mediaSide`, because
+ * below 991 the two halves stack in that order on the original.
+ */
+function MediaSplit({
+  section,
+  images,
+}: {
+  section: MediaSplitSection;
+  images: Record<string, string>;
+}) {
+  const headingId = `media-split-${slugify(section.title)}`;
+  const media = (
+    <div className="section-media-split__media">
+      <Image
+        src={images[section.image]}
+        alt={section.imageAlt}
+        fill
+        sizes="(max-width: 61.9375rem) 100vw, 50vw"
+        style={{ objectFit: 'cover' }}
+      />
+    </div>
+  );
+  return (
+    <section
+      className={`section-media-split section-media-split--media-${section.mediaSide}`}
+      aria-labelledby={headingId}
+    >
+      {section.mediaSide === 'left' ? media : null}
+      <div className="section-media-split__copy">
+        <h2 id={headingId} className="section-media-split__title">
+          {section.title}
+        </h2>
+        <div
+          className={`section-media-split__body section-media-split__body--${section.bodySize}`}
+        >
+          {section.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      </div>
+      {section.mediaSide === 'right' ? media : null}
+    </section>
+  );
+}
+
 function Gallery({
   section,
   images,

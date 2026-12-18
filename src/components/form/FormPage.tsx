@@ -2,8 +2,10 @@
 
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Button, Form, Select, TextArea, TextInput } from '@brikdesigns/bds';
-import type { ContactContent } from '@/lib/content';
+import type { ContactContent, FormField } from '@/lib/content';
 import './form-page.css';
+
+export type { FormField };
 
 /**
  * Reusable form-page template (tncld#62) — one layout for the contact and
@@ -23,33 +25,11 @@ import './form-page.css';
  * The `mailto:` target is `contact.email`. Until real practice details land
  * (tncld#56) `contact` is empty, so the submit is disabled and the notice falls
  * back to "call the practice".
+ *
+ * `useMailtoForm` and `renderField` are exported so a page section with the
+ * same NO-PHI contract (the Training Center inquiry, tncld#137) reuses this
+ * submit path rather than a second one.
  */
-export type FormField =
-  | {
-      kind: 'text' | 'email' | 'tel' | 'date';
-      name: string;
-      label: string;
-      required?: boolean;
-      autoComplete?: string;
-      placeholder?: string;
-    }
-  | {
-      kind: 'textarea';
-      name: string;
-      label: string;
-      required?: boolean;
-      rows?: number;
-      placeholder?: string;
-    }
-  | {
-      kind: 'select';
-      name: string;
-      label: string;
-      required?: boolean;
-      placeholder?: string;
-      options: { label: string; value: string }[];
-    };
-
 export interface FormPageProps {
   title: string;
   lede: string;
@@ -63,7 +43,7 @@ export interface FormPageProps {
   contact?: ContactContent;
 }
 
-function renderField(
+export function renderField(
   field: FormField,
   value: string,
   onChange: (
@@ -159,17 +139,15 @@ function ContactDetails({ contact }: { contact: ContactContent }) {
   );
 }
 
-export function FormPage({
-  title,
-  lede,
-  formLabel,
-  fields,
-  submitLabel,
-  emailSubject,
-  contact = {},
-}: FormPageProps) {
-  const { phone, email } = contact;
-  const telHref = phone ? `tel:${phone.replace(/[^0-9+]/g, '')}` : undefined;
+/**
+ * Field state plus the mailto submit. `email` is the practice address the
+ * visitor's own mail client sends to; with none, submit does nothing.
+ */
+export function useMailtoForm(
+  fields: FormField[],
+  email: string | undefined,
+  emailSubject: string,
+) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
 
@@ -205,6 +183,26 @@ export function FormPage({
     )}&body=${encodeURIComponent(body)}`;
     setSent(true);
   }
+
+  return { values, sent, handleChange, handleSubmit };
+}
+
+export function FormPage({
+  title,
+  lede,
+  formLabel,
+  fields,
+  submitLabel,
+  emailSubject,
+  contact = {},
+}: FormPageProps) {
+  const { phone, email } = contact;
+  const telHref = phone ? `tel:${phone.replace(/[^0-9+]/g, '')}` : undefined;
+  const { values, sent, handleChange, handleSubmit } = useMailtoForm(
+    fields,
+    email,
+    emailSubject,
+  );
 
   return (
     <div className="form-page">
