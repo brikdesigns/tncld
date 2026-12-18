@@ -59,6 +59,27 @@ The export's footer predates the compliance work and is missing 9 links — the
 whole Legal column plus `Request Appointment` and `Contact Us`. Above the
 footer, live and export agree to **26px**.
 
+**The export's footer is not a spec (tncld#170).** The table above was taken at
+991, and its 1382 is live's inner `.footer` div, not the footer: live's
+`.nav_footer` is 1848 there. The export differs from live in structure, not
+just size — it has no Legal group, and it collapses to one column at 767 where
+live collapses at 991. The rebuild's footer was built to the export and ran
+−56% against live at 991. It is now measured against live, as the whole
+`.nav_footer` (`getBoundingClientRect().height`, 7 routes, identical on every
+route), and reproduces live's five groups and 991 collapse:
+
+| width | live | rebuild | Δ |
+|---|---|---|---|
+| 1440 | 572 | 583 | +1.9% |
+| 991 | 1848 | 1789 | −3.2% |
+| 767 | 1778 | 1789 | +0.6% |
+| 479 | 1799 | 1789 | −0.6% |
+
+Known gap inside that 5%: live's brand block carries four social icons
+(Facebook, LinkedIn, Yelp, YouTube) the rebuild does not. The content source
+holds no social URLs, so none were invented; the stacked widths run short by
+about that block's height.
+
 > Do not read a raw live-vs-export page total as a fidelity signal. The footer
 > delta is a near-constant ~950px, which across routes of similar length looks
 > like a systematic 15–20% ratio and was briefly reported as one. Compare bands,
