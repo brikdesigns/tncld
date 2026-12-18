@@ -23,6 +23,7 @@ const PUBLIC_ROUTES: SweepRoute[] = [
   { path: '/about', name: 'About' },
   { path: '/about/meet-the-doctors', name: 'About — Meet the Doctors' },
   { path: '/about/technology', name: 'About — Technology' },
+  { path: '/about/tour-our-office', name: 'About — Tour Our Office' },
   { path: '/about/why-laser-dentistry', name: 'About — Why Laser Dentistry' },
   { path: '/services', name: 'Services' },
   { path: '/services/cosmetic-dentistry', name: 'Services — Cosmetic Dentistry' },

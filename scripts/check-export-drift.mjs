@@ -58,6 +58,19 @@ const PAGES = [
     pageId: '69762b5e495696aa755236d1',
     export: 'about/why-laser-dentistry.html',
   },
+  // tncld#137. Ids read from `data-wf-page` on the export and the live page,
+  // which agree; technology's attribute equals its id above, so the attribute
+  // is the Data API page id.
+  {
+    route: '/about/tour-our-office',
+    pageId: '696e35a74029506dc2a9b02a',
+    export: 'about/tour-our-office.html',
+  },
+  {
+    route: '/about/training-center',
+    pageId: '698cc75e2869a43ad76aa2a2',
+    export: 'about/training-center.html',
+  },
 ];
 
 const token = process.env.WEBFLOW_API_TOKEN;

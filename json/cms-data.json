@@ -1641,6 +1641,92 @@
             }
           }
         ]
+      },
+      "tour-our-office": {
+        "images": {
+          "exterior3704": "/images/tncld-office-3704-landscape-2x.webp",
+          "entry": "/images/tncld-office-2-01-landscape-2x.webp",
+          "waitingRoom": "/images/tncld-office-2-04-landscape-2x.webp",
+          "crownMilling": "/images/tncld-office-2-16-landscape-2x.webp",
+          "exterior3700": "/images/tncld-office-3700-landscape-2x.webp",
+          "treatmentRoom": "/images/tncld-office-2-13-landscape-2x.webp",
+          "hallway": "/images/tncld-office-1-4176-landscape-2x.webp"
+        },
+        "sections": [
+          {
+            "type": "hero",
+            "title": "Tour Our Office",
+            "body": "Step inside a space crafted for precision, comfort, and confidence. Our thoughtfully designed office features state-of-the-art technology, private treatment rooms, and a peaceful environment — all created to support exceptional care and a better dental experience at every visit.",
+            "eyebrow": "About",
+            "eyebrowIcon": "/images/laser.svg"
+          },
+          {
+            "type": "streetView",
+            "reveal": "start",
+            "title": "Street View of the Tennessee Center for Laser Dentistry office",
+            "src": "https://www.google.com/maps/embed?pb=!4v1770061500968!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJQ0VtZEc5Qmc.!2m2!1d35.90650240693818!2d-86.8359486171571!3f39.54!4f9.969999999999999!5f0.4000000000000002",
+            "activateLabel": "Click to interact with the map, then pan, zoom and look around the Street View.",
+            "hint": "Click to interact with the map"
+          },
+          {
+            "type": "gallery",
+            "title": "Tour Our State-of-the-Art Office",
+            "items": [
+              {
+                "image": "exterior3704",
+                "alt": "Exterior of the office building with a stone front and parked cars"
+              },
+              {
+                "image": "entry",
+                "alt": "Office entry with a Tennessee Centers for Laser Dentistry sign on a wood wall beside glass doors"
+              },
+              {
+                "image": "waitingRoom",
+                "alt": "Waiting room with gray chairs, cowhide rugs, a potted tree and floor-to-ceiling windows"
+              },
+              {
+                "image": "crownMilling",
+                "alt": "Same-day crown milling equipment on a countertop"
+              },
+              {
+                "image": "exterior3700",
+                "alt": "Exterior of the office building with a stone front and parked cars"
+              },
+              {
+                "image": "treatmentRoom",
+                "alt": "Treatment room with a dental chair, instruments and a laser unit with a touchscreen"
+              },
+              {
+                "image": "waitingRoom",
+                "alt": "Waiting room with gray chairs, cowhide rugs, a potted tree and floor-to-ceiling windows"
+              },
+              {
+                "image": "entry",
+                "alt": "Office entry with a Tennessee Centers for Laser Dentistry sign on a wood wall beside glass doors"
+              },
+              {
+                "image": "hallway",
+                "alt": "Two men talking in an office hallway"
+              }
+            ]
+          },
+          {
+            "type": "reviewsEmbed",
+            "title": "What Customers Are Saying",
+            "scriptSrc": "https://reputationhub.site/reputation/assets/review-widget.js",
+            "widgetSrc": "https://reputationhub.site/reputation/widgets/review_widget/wh6TI0jMbX1CCWLJQnPd"
+          },
+          {
+            "type": "cta",
+            "variant": "center-lg",
+            "title": "Still Have Questions? We’re Here to Help.",
+            "body": "Our team is happy to guide you — before, during, or after your visit.",
+            "action": {
+              "label": "Contact Us",
+              "href": "/contact"
+            }
+          }
+        ]
       }
     },
     "footer": {

@@ -56,16 +56,11 @@ const nextConfig = {
       },
 
       // --- Temporary: the page is owed, it just is not built yet. ---------
-      // #137 (/about/tour-our-office, /about/training-center) and #127
-      // (/services/sedation-dentistry) own the real pages. Sending these to the
-      // parent index keeps cutover free of hard 404s without teaching a crawler
-      // that the URL is gone — DELETE each entry as its page lands, or the real
-      // route will be shadowed (redirects are checked BEFORE the filesystem).
-      {
-        source: '/about/tour-our-office',
-        destination: '/about',
-        permanent: false,
-      },
+      // #137 (/about/training-center) and #127 (/services/sedation-dentistry)
+      // own the real pages. Sending these to the parent index keeps cutover
+      // free of hard 404s without teaching a crawler that the URL is gone —
+      // DELETE each entry as its page lands, or the real route will be shadowed
+      // (redirects are checked BEFORE the filesystem).
       {
         source: '/about/training-center',
         destination: '/about',
