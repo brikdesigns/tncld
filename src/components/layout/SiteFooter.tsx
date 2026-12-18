@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { LEGAL_PAGES } from '@/lib/legal';
 import { getFooterContent } from '@/lib/content';
-import { APPOINTMENT_CTA, PRACTICE_NAME } from './site-nav';
+import { PRACTICE_NAME } from './site-nav';
 import './site-footer.css';
 
 /**
@@ -26,7 +26,7 @@ import './site-footer.css';
  * name/value content rather than navigation.
  */
 export function SiteFooter() {
-  const { blurb, groups, hours } = getFooterContent();
+  const { blurb, groups, social, hours } = getFooterContent();
 
   return (
     <footer className="site-footer">
@@ -44,9 +44,15 @@ export function SiteFooter() {
             height={62}
           />
           <p className="site-footer__blurb">{blurb}</p>
-          <Link href={APPOINTMENT_CTA.href} className="site-footer__cta-link">
-            {APPOINTMENT_CTA.label}
-          </Link>
+          <ul className="site-footer__social" aria-label="Social media">
+            {social.map((item) => (
+              <li key={item.href}>
+                <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label}>
+                  <Image src={item.icon} alt="" width={20} height={20} unoptimized />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="site-footer__cols">

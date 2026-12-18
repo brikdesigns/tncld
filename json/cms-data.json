@@ -1665,6 +1665,14 @@
             {
               "label": "Training Center",
               "href": "/about/training-center"
+            },
+            {
+              "label": "Request Appointment",
+              "href": "/request-appointment"
+            },
+            {
+              "label": "Contact Us",
+              "href": "/contact"
             }
           ]
         },
@@ -1719,6 +1727,28 @@
               "href": "/patient-resources/payments-and-insurance"
             }
           ]
+        }
+      ],
+      "social": [
+        {
+          "label": "TNCLD on Facebook",
+          "href": "https://www.facebook.com/LaserDentistTN/",
+          "icon": "/images/icon-facebook.svg"
+        },
+        {
+          "label": "TNCLD on LinkedIn",
+          "href": "https://www.linkedin.com/company/tennessee-centers-for-laser-dentistry",
+          "icon": "/images/icon-linkedin.svg"
+        },
+        {
+          "label": "TNCLD on Yelp",
+          "href": "https://www.yelp.com/biz/tennessee-centers-for-laser-dentistry-franklin?osq=Tennessee+Centers+for+Laser+Dentistry",
+          "icon": "/images/icon-yelp.svg"
+        },
+        {
+          "label": "TNCLD on YouTube",
+          "href": "https://www.youtube.com/@Tncld?app=desktop",
+          "icon": "/images/icon-youtube.svg"
         }
       ],
       "hours": {
