@@ -4,6 +4,7 @@ import { Button } from '@brikdesigns/bds';
 import type {
   CardsSection,
   CtaSection,
+  GallerySection,
   HeroSection,
   HomeSection,
   PaymentsSection,
@@ -21,6 +22,7 @@ import { HeroVideo } from './HeroVideo';
 import { Reveal } from './Reveal';
 import { ReviewsWidget } from './ReviewsWidget';
 import { StoryVideo } from './StoryVideo';
+import { StreetView } from './StreetView';
 import { TreatmentTabs } from './TreatmentTabs';
 import './page-sections.css';
 
@@ -129,6 +131,10 @@ function renderSection({ section, index }: SectionEntry, images: Record<string, 
       return <ReviewsEmbed key={key} section={section} />;
     case 'principles':
       return <Principles key={key} section={section} />;
+    case 'streetView':
+      return <StreetView key={key} section={section} />;
+    case 'gallery':
+      return <Gallery key={key} section={section} images={images} />;
     case 'cta':
       return <Cta key={key} section={section} images={images} />;
   }
@@ -524,6 +530,56 @@ function Principles({ section }: { section: PrinciplesSection }) {
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+/** Photos per `.img-wrapper` row in the original's `section-gallery`. */
+const GALLERY_ROW = 3;
+
+/**
+ * Office photo grid (tncld#137) — /about/tour-our-office's `section-gallery`.
+ * Rows of three, as the original holds them: below 991 the gap inside a row
+ * (20px) and the gap between rows (12px) differ, which one flat grid cannot
+ * express. Unlike the bands' photography these carry live's own alt text — the
+ * gallery is the page's content, not decoration.
+ */
+function Gallery({
+  section,
+  images,
+}: {
+  section: GallerySection;
+  images: Record<string, string>;
+}) {
+  const headingId = `gallery-${slugify(section.title)}`;
+  const rows: GallerySection['items'][] = [];
+  for (let i = 0; i < section.items.length; i += GALLERY_ROW) {
+    rows.push(section.items.slice(i, i + GALLERY_ROW));
+  }
+  return (
+    <section className="section-gallery" aria-labelledby={headingId}>
+      <div className="section-gallery__intro">
+        <h2 id={headingId} className="section-gallery__title">
+          {section.title}
+        </h2>
+      </div>
+      <div className="section-gallery__rows">
+        {rows.map((row, r) => (
+          <ul key={r} className="section-gallery__row">
+            {row.map((item, i) => (
+              <li key={`${item.image}-${i}`} className="section-gallery__frame">
+                <Image
+                  src={images[item.image]}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 61.9375rem) 100vw, 26rem"
+                  style={{ objectFit: 'cover' }}
+                />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
     </section>
   );
 }

@@ -300,6 +300,47 @@ export interface CtaSection {
 }
 
 /**
+ * Full-bleed Google Street View of the office — /about/tour-our-office's
+ * `section-tour` (tncld#137). The live embed is 600px tall at every width with
+ * `pointer-events: none` on the frame and a full-cover button over it, so a
+ * page scroll never gets captured by the map; the button hands the frame its
+ * pointer events back and removes itself.
+ */
+export interface StreetViewSection {
+  type: 'streetView';
+  /** The iframe's accessible name — live sets it as the frame `title`. */
+  title: string;
+  /** The Google Maps embed URL, read from the live page. */
+  src: string;
+  /**
+   * The overlay button's accessible name, which says what activating does. It
+   * must begin with `hint`, the button's visible text (WCAG 2.5.3 Label in Name).
+   */
+  activateLabel: string;
+  /** The visible hint chip on the overlay. */
+  hint: string;
+}
+
+/** One photo in a `gallery`. `image` is a key into the page's `images` map. */
+export interface GalleryItem {
+  image: string;
+  /** Live's own alt text — these photos carry information, unlike the bands'. */
+  alt: string;
+}
+
+/**
+ * Photo grid under a centred heading — /about/tour-our-office's
+ * `section-gallery` (tncld#137). The original holds the photos in rows of three
+ * (`.img-wrapper`), not in one grid, and that matters below 991: the gap
+ * between photos in a row (20px) differs from the gap between rows (12px).
+ */
+export interface GallerySection {
+  type: 'gallery';
+  title: string;
+  items: GalleryItem[];
+}
+
+/**
  * Scroll-reveal membership (tncld#96). The original wraps several of its
  * content blocks in one revealed container each, so the reveal unit is a *run*
  * of rebuild sections, not a single section — e.g. the New Patients split and
@@ -327,6 +368,8 @@ export type HomeSection = (
   | ValuesSection
   | ReviewsEmbedSection
   | PrinciplesSection
+  | StreetViewSection
+  | GallerySection
   | CtaSection
 ) &
   SectionMotion;

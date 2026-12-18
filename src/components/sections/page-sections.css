@@ -1224,6 +1224,112 @@
   line-height: 1.5;
 }
 
+/* ── Street View (section-tour, tncld#137) ──────────────────────────────
+ * Measured on live /about/tour-our-office: a full-bleed 600px frame at every
+ * width. The section is 632px at 1440 and 624px at 991 and below — the
+ * `.card-tour` flex column's clearfix pseudo-elements take its 16px (12px)
+ * gap above and below the frame, which is real whitespace on live. */
+.section-street-view {
+  padding-block: var(--bds-space-400);
+}
+.section-street-view__frame {
+  position: relative;
+  height: 37.5rem; /* 600px */
+}
+.section-street-view__map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  /* Inert until the visitor asks for it, so a page scroll is never captured by
+     the map — live's `pointer-events: none` on the frame. */
+  pointer-events: none;
+}
+.section-street-view__map--active {
+  pointer-events: auto;
+}
+.section-street-view__activate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.section-street-view__activate:focus-visible {
+  /* Inset: the frame is full-bleed, so an outside ring would sit off-screen at
+     the viewport's edges. */
+  outline: var(--bds-border-width-200) solid var(--bds-border-focus);
+  outline-offset: calc(var(--bds-border-width-200) * -1);
+}
+/* Live's chip: 14px/1.2 medium white on 72% black, 8px 16px, radius 6, 16px
+   off the frame's foot. 72% black is live's own value; BDS's
+   --bds-background-overlay is 40%, too light to hold white 14px text over an
+   arbitrary street scene. */
+.section-street-view__hint {
+  margin-bottom: var(--bds-space-400);
+  padding: var(--bds-space-200) var(--bds-space-400);
+  border-radius: 0.375rem;
+  background: rgb(0 0 0 / 0.72);
+  color: var(--bds-text-on-color-dark);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  font-weight: var(--bds-font-weight-medium);
+}
+
+/* ── Gallery (section-gallery, tncld#137) ───────────────────────────────
+ * Measured on live /about/tour-our-office at 1440: 40px above, then a 1280px
+ * container padded 16px holding the centred heading; 48px on, a second 16px-
+ * padded container of three rows of three 405x270 (3:2) photos at a 16px gap,
+ * radius 12. The section pads its foot 128px and the `.layout_1-col` inside it
+ * pads another 128px — the same double padding `.section_4-col` carries (see
+ * .section-values) — so 256px sits below the last row. */
+.section-gallery {
+  max-width: 80rem; /* 1280px */
+  margin: 0 auto;
+  padding: var(--bds-space-1000) 0 calc(var(--bds-space-2400) * 2);
+}
+/* `.content-wrapper.center` centres the heading's box, not its text: at 479
+   the heading wraps inside a full-width box and its lines sit flush left. */
+.section-gallery__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--bds-space-400);
+  margin-bottom: var(--bds-space-1200);
+}
+.section-gallery__title {
+  margin: 0;
+  color: var(--bds-text-primary);
+  font-size: var(--bds-font-size-1000);
+  line-height: 1.2;
+  font-weight: 700;
+}
+.section-gallery__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-space-400);
+  padding: var(--bds-space-400);
+}
+.section-gallery__row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--bds-space-400);
+}
+.section-gallery__frame {
+  position: relative;
+  flex: 1 1 0;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
 /* ── Biography dialog (tncld#92) ─────────────────────────────────────────
  * Shares story-dialog's shell — same backdrop, same 44x44 dismiss target — and
  * only sets what a long text body needs on top of it. */
@@ -1334,8 +1440,35 @@
   .section-cta__title,
   .section-values__title,
   .section-reviews-embed__title,
-  .section-principles__title {
+  .section-principles__title,
+  .section-gallery__title {
     font-size: var(--bds-font-size-800);
+  }
+  /* tncld#137, measured on live /about/tour-our-office at 991 and 479. The
+     tour frame's clearfix gap steps 16 -> 12. The gallery's paddings step
+     16 -> 20 and its heading gap 48 -> 40; its rows stack to one column, 20px
+     between photos in a row and 12px between rows. The foot is 57.5px twice
+     (section + `.layout_1-col`) — 112px on --bds-space-1400 against 115. */
+  .section-street-view {
+    padding-block: var(--bds-space-300);
+  }
+  .section-gallery {
+    padding-bottom: calc(var(--bds-space-1400) * 2);
+  }
+  .section-gallery__intro {
+    padding: var(--bds-space-500);
+    margin-bottom: var(--bds-space-1000);
+  }
+  .section-gallery__rows {
+    gap: var(--bds-space-300);
+    padding: var(--bds-space-500);
+  }
+  .section-gallery__row {
+    flex-direction: column;
+    gap: var(--bds-space-500);
+  }
+  .section-gallery__frame {
+    flex: none;
   }
   .section-reviews,
   .section-steps,
