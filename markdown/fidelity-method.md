@@ -75,10 +75,18 @@ route), and reproduces live's five groups and 991 collapse:
 | 767 | 1778 | 1789 | +0.6% |
 | 479 | 1799 | 1789 | −0.6% |
 
-Known gap inside that 5%: live's brand block carries four social icons
-(Facebook, LinkedIn, Yelp, YouTube) the rebuild does not. The content source
-holds no social URLs, so none were invented; the stacked widths run short by
-about that block's height.
+Link inventory against live's `.nav_footer` (tncld#168, #170): the About group
+now carries live's `Request Appointment` and `Contact Us`, and the brand block
+carries live's four social icons (hrefs read from tncld.webflow.io). Three
+differences remain, none a defect:
+
+- **Legal is 5 links against live's 6.** The rebuild's `Notice of Privacy
+  Practices` is live's `HIPAA Notice of Privacy Practices`, and its
+  `Accessibility & Non-Discrimination Statement` is live's `Accessibility
+  Statement` plus `Notice of Nondiscrimination` as one page (Compliance
+  Profile, ADA Title III).
+- **The footer logo is not a link here** (decorative, `alt=""`); live's links home.
+- **Live's `Legal` heading links to `/services`** — a Webflow slip, not copied.
 
 > Do not read a raw live-vs-export page total as a fidelity signal. The footer
 > delta is a near-constant ~950px, which across routes of similar length looks

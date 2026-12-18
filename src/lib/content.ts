@@ -401,6 +401,12 @@ export interface FooterLink {
   href: string;
 }
 
+export interface FooterSocial {
+  label: string;
+  href: string;
+  icon: string;
+}
+
 export interface FooterGroup {
   title: string;
   /** The group heading's own destination — the original links every one. */
@@ -422,6 +428,7 @@ export interface FooterHours {
 export interface FooterContent {
   blurb: string;
   groups: FooterGroup[];
+  social: FooterSocial[];
   hours: FooterHours;
 }
 
