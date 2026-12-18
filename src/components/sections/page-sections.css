@@ -590,11 +590,17 @@
   font-size: 1rem;
   color: inherit;
 }
+/* The original fixes `.inner-padding-accordion` at `height: 566px` and holds it
+   at EVERY width (tncld#132) — the panel does not shrink with its content below
+   991, which is most of what made this section ~560px short there. A
+   min-height, not a height, so 200% text zoom grows the panel instead of
+   clipping it. */
 .section-tabs__panel {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.75rem;
+  min-height: 35.375rem;
   padding: var(--bds-space-2400) 0;
   background: var(--bds-surface-secondary);
   border-radius: var(--bds-border-radius-md);
@@ -615,16 +621,61 @@
   color: var(--bds-text-primary);
 }
 /* Below the original's 991 breakpoint the two columns cannot both hold their
-   measured width, so the tab column goes full-width above the panel. */
+   measured width, so the tab column goes full-width above the panel.
+
+   Every value here was read off the rendered export at 991 / 767 / 479 with
+   getComputedStyle (tncld#132) — none is scaled down from 1440. All three
+   widths compute identically except the panel image:
+     intro         a column: copy, then the button 40px below; h2 full width
+     tab button    full width x 180 (min-height HELD), 12px apart, content
+                   centred, 4px title-to-summary
+     tab -> panel  40px
+     panel         566 tall (see the base rule), padding 57.5px 0, 24px gap
+     panel image   square, 12% of the panel's width (20% at 479)
+   The original also renders whitespace the markup does not show: Webflow's
+   clearfix `::before`/`::after` on `.w-container` and `.w-tabs` are flex items
+   there, so each picks up its container's gap — 12px above the intro, 40px
+   above the tab strip, and 40 + 12px below the panel. The margins on the intro
+   and the layout reproduce those; section padding itself is the shared
+   `padding-block` further down this file (tncld#106). */
 @media (max-width: 61.9375rem) {
+  .section-tabs__intro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--bds-space-1000);
+    margin: var(--bds-space-300) 0 var(--bds-space-1300);
+  }
+  .section-tabs__intro-copy {
+    max-width: none;
+  }
+  .section-tabs__title {
+    margin-bottom: var(--bds-space-300);
+  }
   .section-tabs__layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--bds-space-1000);
+    margin-bottom: var(--bds-space-1300);
+  }
+  .section-tabs__tablist {
+    gap: var(--bds-space-300);
   }
   .section-tabs__tab {
-    min-height: 0;
+    justify-content: center;
+    gap: var(--bds-space-100);
   }
   .section-tabs__panel {
-    padding: var(--bds-space-1200) 1.5rem;
+    gap: var(--bds-space-600);
+    padding: var(--bds-space-1400) 0;
+  }
+  .section-tabs__panel-image {
+    width: 12%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+@media (max-width: 29.9375rem) {
+  .section-tabs__panel-image {
+    width: 20%;
   }
 }
 
