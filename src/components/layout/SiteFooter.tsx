@@ -13,11 +13,10 @@ import './site-footer.css';
  * Services, Patient Resources — and the practice's opening hours, and the
  * hours appeared nowhere in the rebuild at all.
  *
- * That mattered for more than parity. The four groups sit in a 2x2 grid at
- * 1440 and stack full-width below it, so the original's footer runs 540 /
- * 835 / 1473 / 1559px at 1440 / 991 / 767 / 479 while the two-column version
- * held 518 / 518 / 738 / 854. The footer falls inside the last band on every
- * route by construction, which is what made that band measure 56% at 767.
+ * Heights are measured against the LIVE site, not the Webflow export, whose
+ * footer is 456px against live's 1382 inner / 1848 total at 991 (tncld#170):
+ * the original has FIVE groups — Legal is one of them, not a bottom-bar row —
+ * and stacks to a single column at 991, not 767.
  *
  * Content comes from `dental.footer` via getFooterContent() — no copy is
  * hardcoded here, and the hours are the export's own, not invented.
@@ -66,6 +65,17 @@ export function SiteFooter() {
             </nav>
           ))}
 
+          <nav className="site-footer__col site-footer__legal" aria-label="Legal">
+            <h2 className="site-footer__heading">Legal</h2>
+            <ul>
+              {LEGAL_PAGES.map((page) => (
+                <li key={page.slug}>
+                  <Link href={`/legal/${page.slug}`}>{page.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           {/* A description list, not a nav — these are name/value pairs. The
               original renders the same seven rows as plain divs. */}
           <div className="site-footer__col site-footer__hours">
@@ -82,25 +92,26 @@ export function SiteFooter() {
         </div>
       </div>
 
-      {/* The original's bottom bar: copyright, its three legal links, and the
-          build credit. The rebuild carries five legal links rather than three —
-          the Notice of Privacy Practices and the Accessibility &
+      {/* The original's bottom bar: the copyright and the build credit. Its
+          legal links are a fifth group in the columns, not part of this row
+          (tncld#170, measured on tncld.webflow.io). The group lists the
+          rebuild's five legal pages against the original's six links; the
+          Notice of Privacy Practices and the Accessibility &
           Non-Discrimination Statement are required by this site's Compliance
-          Profile (HIPAA 45 CFR § 164.520, ADA Title III) and the original
-          predates them, so this is an addition on purpose, not drift. */}
+          Profile (HIPAA 45 CFR § 164.520, ADA Title III), so a difference in
+          titles is on purpose. */}
       <div className="site-footer__bar">
         <p className="site-footer__copyright">
           &copy; {PRACTICE_NAME}. All rights reserved.
         </p>
-        <nav className="site-footer__legal" aria-label="Legal">
-          <ul>
-            {LEGAL_PAGES.map((page) => (
-              <li key={page.slug}>
-                <Link href={`/legal/${page.slug}`}>{page.title}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <a
+          className="site-footer__credit"
+          href="https://brikdesigns.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Built by Brik Designs
+        </a>
       </div>
     </footer>
   );
