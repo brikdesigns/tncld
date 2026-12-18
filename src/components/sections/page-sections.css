@@ -1330,6 +1330,231 @@
   border-radius: 0.75rem;
 }
 
+/* ── Media split (section_2-column, tncld#137) ───────────────────────────
+ * Measured on live /about/training-center. At 1440 the section is 1312 tall:
+ * 128px above and below a 704 x 1056 (2:3) photo that runs flush to the
+ * viewport edge, with the copy vertically centred in the other half. Each half
+ * is 720 wide; the copy holds 16px padding and the photo keeps 16px on its
+ * inner side only. Title -> body is 24px. At 991 and below the halves stack in
+ * source order, the photo full width at 2:3, a 40px grid gap, 20px copy
+ * padding on every side, 57.5px above and below (--bds-space-1400 is the
+ * nearest step) and a 20px title gap. Body copy is 18/27 on the first split and 16/24 on the
+ * second; live breaks its paragraphs with `<br><br>`, one blank line. */
+.section-media-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding-block: var(--bds-space-2400);
+}
+.section-media-split__media {
+  position: relative;
+  aspect-ratio: 2 / 3;
+}
+.section-media-split--media-right .section-media-split__media {
+  margin-inline-start: var(--bds-space-400);
+}
+.section-media-split--media-left .section-media-split__media {
+  margin-inline-end: var(--bds-space-400);
+}
+.section-media-split__copy {
+  padding: var(--bds-space-400);
+}
+.section-media-split__title {
+  margin: 0 0 var(--bds-space-600);
+  color: var(--bds-text-primary);
+  font-size: var(--bds-font-size-1000);
+  line-height: 1.2;
+  font-weight: 700;
+}
+.section-media-split__body {
+  line-height: 1.5;
+}
+.section-media-split__body--lg {
+  font-size: var(--bds-font-size-200);
+}
+.section-media-split__body--md {
+  font-size: var(--bds-font-size-100);
+}
+.section-media-split__body p {
+  margin: 0;
+}
+.section-media-split__body p + p {
+  margin-top: 1.5em; /* one blank line — live's `<br><br>` */
+}
+@media (max-width: 61.9375rem) {
+  .section-media-split {
+    grid-template-columns: 1fr;
+    row-gap: var(--bds-space-1000);
+    padding-block: var(--bds-space-1400);
+  }
+  .section-media-split--media-right .section-media-split__media,
+  .section-media-split--media-left .section-media-split__media {
+    margin-inline: 0;
+  }
+  .section-media-split__copy {
+    padding: var(--bds-space-500);
+  }
+  .section-media-split__title {
+    margin-bottom: var(--bds-space-500);
+  }
+}
+
+/* ── Rental inquiry (section_rental-form, tncld#137) ─────────────────────
+ * Measured on live /about/training-center at 1440: the band is the office
+ * photo (cover) over #181818, padded 40 / 128 / 128. On it sits a #181818
+ * card, radius 40, padded 48 / 32 / 32, holding a black 544-wide form panel
+ * (radius 40, 20px padding, 20px between rows) and, 16px to its right, the
+ * contact list (16px padding, 16px between rows). Each row is a 64px black
+ * icon tile (radius 12, 16px padding, 32px glyph) beside a 20/25 semibold label
+ * and 16/24 muted value. At 991 the band pads 40 / 57.5 / 110 and the card
+ * 32 / 24 / 24, and the list drops below the form (its first tile 75px under
+ * the form's foot) with 56px tiles, 12px padding and 12px gaps. At 767 the band
+ * pads 90 / 57.5 / 80, the submit button goes full width and the list rows
+ * spread to a 128px pitch. Off-scale values take the nearest BDS step: 57.5 ->
+ * 56, 110 -> 112, 90 -> 88.
+ * Live's reCAPTCHA (78px + one 20px gap) is not reproduced: this form composes
+ * a mailto and posts nowhere, so there is nothing for a captcha to guard.
+ *
+ * Live's inputs are 60px and its button 52px; BDS tops out at 48px for a field
+ * and has no 52px button, so both heights come up on canonical size tokens here,
+ * scoped to this band (the same consumer-level fix as the CTA button below).
+ * That lands live's 104px field pitch exactly. The fields keep BDS's input
+ * border: live's is the fill colour, which leaves a #181818 field on a black
+ * panel with no visible edge (WCAG 1.4.11 wants 3:1 for a field boundary). */
+.section-inquiry {
+  position: relative;
+  isolation: isolate;
+  padding: var(--bds-space-1000) var(--bds-space-2400) var(--bds-space-2400);
+  background: var(--bds-surface-secondary);
+}
+.section-inquiry__backdrop {
+  z-index: -1;
+  /* Live's `background-position: 0 0` — the photo is anchored top-left, so a
+     tall band crops its right side rather than both. */
+  object-position: 0 0;
+}
+.section-inquiry__card {
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  column-gap: var(--bds-space-400);
+  align-items: start;
+  padding: var(--bds-space-1200) var(--bds-space-800) var(--bds-space-800);
+  border-radius: 2.5rem;
+  background: var(--bds-surface-secondary);
+}
+.section-inquiry__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-space-500);
+  padding: var(--bds-space-500);
+  border-radius: 2.5rem;
+  background: var(--bds-surface-primary);
+}
+.section-inquiry__title {
+  margin: 0 0 var(--bds-space-200);
+  color: var(--bds-text-primary);
+  font-size: var(--bds-font-size-400);
+  line-height: 1.25;
+  font-weight: 700;
+}
+.section-inquiry__lede {
+  margin: 0;
+  color: var(--bds-text-muted);
+  font-size: var(--bds-font-size-100);
+  line-height: 1.5;
+}
+.section-inquiry .bds-text-input-field {
+  height: var(--bds-size-1500);
+}
+.section-inquiry__form .bds-button {
+  height: var(--bds-size-1300);
+  padding-inline: var(--bds-space-600); /* live: 16px 24px */
+}
+.section-inquiry__notice {
+  margin: 0;
+  color: var(--bds-text-secondary);
+}
+.section-inquiry__contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-space-400);
+  margin: 0;
+  padding: var(--bds-space-400);
+  list-style: none;
+}
+.section-inquiry__item {
+  display: flex;
+  gap: var(--bds-space-400);
+  align-items: flex-start;
+}
+.section-inquiry__icon {
+  display: flex;
+  flex: none;
+  padding: var(--bds-space-400);
+  border-radius: 0.75rem;
+  background: var(--bds-surface-primary);
+  color: var(--bds-text-primary);
+}
+.section-inquiry__icon svg {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  fill: currentColor;
+}
+.section-inquiry__item-label {
+  margin: 0 0 var(--bds-space-200);
+  color: var(--bds-text-primary);
+  font-size: var(--bds-font-size-300);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.section-inquiry__item-line {
+  margin: 0;
+  color: var(--bds-text-muted);
+  font-size: var(--bds-font-size-100);
+  line-height: 1.5;
+}
+.section-inquiry__item-line a {
+  color: inherit;
+}
+.section-inquiry__item-line a:focus-visible {
+  outline: var(--bds-border-width-200) solid var(--bds-border-focus);
+  outline-offset: var(--bds-border-width-200);
+}
+@media (max-width: 61.9375rem) {
+  .section-inquiry {
+    padding-inline: var(--bds-space-1400);
+    padding-bottom: var(--bds-space-2300);
+  }
+  .section-inquiry__card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--bds-space-1400);
+    padding: var(--bds-space-800) var(--bds-space-600) var(--bds-space-600);
+  }
+  .section-inquiry__contact {
+    gap: var(--bds-space-300);
+    padding: var(--bds-space-500);
+  }
+  .section-inquiry__item {
+    gap: var(--bds-space-300);
+  }
+  .section-inquiry__icon {
+    padding: var(--bds-space-300);
+  }
+}
+@media (max-width: 47.9375rem) {
+  .section-inquiry {
+    padding-top: var(--bds-space-2000);
+    padding-bottom: var(--bds-space-1800);
+  }
+  .section-inquiry__contact {
+    gap: var(--bds-space-1700);
+  }
+  .section-inquiry__form .bds-button {
+    width: 100%;
+  }
+}
+
 /* ── Biography dialog (tncld#92) ─────────────────────────────────────────
  * Shares story-dialog's shell — same backdrop, same 44x44 dismiss target — and
  * only sets what a long text body needs on top of it. */
@@ -1441,7 +1666,8 @@
   .section-values__title,
   .section-reviews-embed__title,
   .section-principles__title,
-  .section-gallery__title {
+  .section-gallery__title,
+  .section-media-split__title {
     font-size: var(--bds-font-size-800);
   }
   /* tncld#137, measured on live /about/tour-our-office at 991 and 479. The
