@@ -91,10 +91,18 @@
   flex-direction: column;
   justify-content: center;
   min-height: 46.875rem; /* 750px at the original's 1440 reference width */
-  padding: 0 5rem;
+  /* `.container-lg`: 90% wide, capped at 1280px, centred (live x = 80 at 1440,
+     60 at 1200, 320 at 1920); full-bleed from 991 down, where the original
+     leaves the h1 flush at x = 0 (tncld#281). */
+  padding: 0 max(5%, calc((100% - 80rem) / 2));
 }
 .section-hero--interior .section-hero__title {
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  /* Fixed 57.5px, stepping to 45.5px at 991 and holding through 767 and 479 —
+     measured with getComputedStyle on live /about/tour-our-office and
+     /about/technology (tncld#281). Not a ramp. `align-self` left-aligns the
+     70% block; the section's `align-items: center` had centred it at x = 272. */
+  align-self: flex-start;
+  font-size: 3.59375rem;
   /* `.content-wrapper.narrow` — tncld#147. See the note above the split head.
      The original wraps ONLY the h1 here, not the rule or the lede: the wrapper
      holds a single child (`about.html`, measured 896px inside a 1280px
@@ -944,7 +952,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 62.5rem;
+  min-height: 56.25rem; /* 900px — live `section_cta` at 1440, 991, 767, 479 (tncld#281) */
   padding: 1rem 1.5rem;
   text-align: center;
 }
@@ -1123,7 +1131,10 @@
 
 /* ── Reviews embed (3-column-testimonial, tncld#92) ───────────────────── */
 .section-reviews-embed {
-  padding: var(--bds-space-2400) 1.5rem;
+  /* Live `section_4-col`: 128px of section padding plus 128px on the
+     `.layout_flex` grid around the heading and widget, 953px at 1440 against
+     the 740px this was (tncld#281). Steps to 57.5px + 57.5px at 991. */
+  padding: calc(var(--bds-space-2400) * 2) 1.5rem;
 }
 .section-reviews-embed__intro {
   max-width: 51.1875rem; /* 819px — the original's tight centred measure */
@@ -1652,6 +1663,18 @@
  * cannot express it and there are two breakpoints here rather than one.
  */
 @media (max-width: 61.9375rem) {
+  /* tncld#281, measured on live /about/tour-our-office and /about/technology.
+     Interior hero: h1 45.5px, container full-bleed. Reviews band: 57.5px
+     section + 57.5px grid = 115px, and at 479 the section's own top is 0. */
+  .section-hero--interior {
+    padding-inline: 0;
+  }
+  .section-hero--interior .section-hero__title {
+    font-size: 2.84375rem;
+  }
+  .section-reviews-embed {
+    padding-block: 7.1875rem;
+  }
   /* The second half of the section-title ramp (tncld#146) — see the note at the
      head of this file. The original re-points `.text_heading-lg` at
      `--font-size--800` (36px) here and holds it flat through 767 and 479, so
@@ -1894,6 +1917,10 @@
    breakpoint, i.e. it grows again below 767 rather than shrinking monotonically
    (css/tncld.webflow.css:6729). */
 @media (max-width: 29.9375rem) {
+  /* tncld#281: live `section_4-col` has no top padding of its own at 479. */
+  .section-reviews-embed {
+    padding-top: 3.59375rem;
+  }
   .section-steps__icon {
     width: 20%;
   }
