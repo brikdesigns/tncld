@@ -442,7 +442,10 @@
   /* `auto` inline, not `0` — this is a centred `.content-wrapper.narrow`
      (tncld#147). */
   margin: 0 auto calc(var(--bds-space-400) + var(--bds-space-1200));
-  width: 70%;
+  /* 70% of the original's `.inner-padding` box — the 74rem grid less 16px a
+     side, 20px below 991 — not of the section's full content box: 806.4px at
+     1440 against the 862.4px that was (tncld#147, measured on live `/`). */
+  width: calc((min(100%, 74rem) - 2rem) * 0.7);
   color: var(--bds-text-primary);
   font-size: clamp(1.75rem, 2.5vw, 2.25rem);
   line-height: 1.25;
@@ -692,8 +695,11 @@
   padding: calc(var(--bds-space-2400) + var(--bds-space-400)) 1.5rem;
 }
 /* A centred `.content-wrapper.narrow` (tncld#147). */
+/* 70% of the original's 1184px container, no padding — 828.8px at 1440 against
+   the 862.4px of the wider section box. Below 991 the container is narrower
+   than 74rem, so the percentage governs. */
 .section-testimonials__intro {
-  width: 70%;
+  width: min(70%, 51.8rem);
   margin: 0 auto var(--bds-space-1200);
   text-align: center;
 }
@@ -1810,6 +1816,9 @@
   /* The original's `.inner-padding.center` steps 16 -> 20px here (#147). */
   .section-cards__intro {
     padding-inline: var(--bds-space-500);
+  }
+  .section-steps__title {
+    width: calc((min(100%, 74rem) - 2.5rem) * 0.7);
   }
   /* 400px is the *three-across* card height measured at 1440; it is not a
      property of the card. Once the grid stacks, the original's cards are
