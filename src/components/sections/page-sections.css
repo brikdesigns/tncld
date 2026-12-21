@@ -982,13 +982,23 @@
    replaces was 806px — the original's measure at 1440 only, which is 70% of the
    1152px container it sits in there. Fixed, it read 57.9% at 1440 once the
    container widened and 91.7% at 991. */
+/* #147 AC2 audit, measured with getComputedStyle on live /patient-resources and
+   /about/why-laser-dentistry: the 70% is of the original's `.inner-padding.center`
+   (the grid's own 1184px box less 16px a side at 1440, 20px below 991), not of
+   the section's full content box — 806.4px there against 974.4px here. The
+   children carry the 70% so the intro can share the grid's 74rem box. */
 .section-cards__intro {
-  width: 70%;
+  max-width: 74rem;
   margin: 0 auto var(--bds-space-1200);
+  padding-inline: 1rem;
   text-align: center;
 }
+.section-cards__intro > * {
+  width: 70%;
+  margin-inline: auto;
+}
 .section-cards__title {
-  margin: 0 0 var(--bds-space-400);
+  margin: 0 auto var(--bds-space-400);
   color: var(--bds-text-primary);
   /* 36px — a step below the section ramp, as the original sets this one. */
   font-size: clamp(1.625rem, 2.5vw, 2.25rem);
@@ -996,7 +1006,7 @@
   font-weight: 700;
 }
 .section-cards__body {
-  margin: 0;
+  margin: 0 auto;
   color: var(--bds-text-secondary);
 }
 .section-cards__grid {
@@ -1797,6 +1807,10 @@
   .section-cards {
     padding-inline: var(--bds-space-1400);
   }
+  /* The original's `.inner-padding.center` steps 16 -> 20px here (#147). */
+  .section-cards__intro {
+    padding-inline: var(--bds-space-500);
+  }
   /* 400px is the *three-across* card height measured at 1440; it is not a
      property of the card. Once the grid stacks, the original's cards are
      content-height — 224.7px each on /patient-resources at 991, against the
@@ -1917,6 +1931,12 @@
    breakpoint, i.e. it grows again below 767 rather than shrinking monotonically
    (css/tncld.webflow.css:6729). */
 @media (max-width: 29.9375rem) {
+  /* tncld#147: live's cards band has no inline padding at 479 — card and
+     section both measure 0 / 479 on /patient-resources, against 56 / 367 here —
+     so the intro's 70% is of 439px (479 less its 20px a side), not 367. */
+  .section-cards {
+    padding-inline: 0;
+  }
   /* tncld#281: live `section_4-col` has no top padding of its own at 479. */
   .section-reviews-embed {
     padding-top: 3.59375rem;
