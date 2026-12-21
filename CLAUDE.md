@@ -69,7 +69,7 @@ Legal page drafts for TNCLD live in [markdown/legal-drafts/](markdown/legal-draf
 |------|-------|
 | **Client** | Tennessee Center for Laser Dentistry (TNCLD) |
 | **Stack** | Webflow (legacy — see cross-repo CLAUDE.md § "Stack by surface") |
-| **Webflow Site ID** | `694f1891a016a6340049f761` (public Webflow site ref, not a secret) |
+| **Webflow site ID** | `npm run client -- tennessee-centers-for-laser-dentistry` in `brik-client-portal` (ADR-058) — never copy it here |
 | **Notion content DB** | `1f797d34ed288002a614e70707e88ba4` — "TNCLD Website" (public Notion DB ref, not a secret) |
 
 ## Security — read the canonical 5 before any credential work
