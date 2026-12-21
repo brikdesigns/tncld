@@ -288,6 +288,15 @@
    max-width this replaces was the 1440 value of the same measure (874px) and so
    did not survive the flex basis growing to fill at 991 and below, where the
    copy measured 100% of its head. */
+/* The original's 70% is of the container, which carries no inline padding; the
+   head's 96px (20px below 991) belongs to the detail row. So the copy is 70% of
+   the head's box grown back by that inset, and pulled out by it (tncld#147):
+   896 at x=80 at 1440, 70% of the viewport at x=0 below. The flush variant has
+   no such inset and keeps the plain 70%. */
+.section-split__head:not(.section-split__head--flush) .section-split__copy {
+  width: calc((100% + 2rem) * 0.7);
+  margin-inline-start: -1rem;
+}
 .section-split__copy {
   flex: 0 1 auto;
   width: 70%;
@@ -1777,6 +1786,10 @@
   .section-split__copy,
   .section-split__detail {
     gap: var(--bds-space-300);
+  }
+  .section-split__head:not(.section-split__head--flush) .section-split__copy {
+    width: calc((100% + 2.5rem) * 0.7);
+    margin-inline-start: -1.25rem;
   }
   /* Flush below 991: no container gutter either, so copy is 70% of the whole
      viewport (693.7 at 991) and the detail row runs the full width.
