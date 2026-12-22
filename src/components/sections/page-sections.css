@@ -384,12 +384,10 @@
 }
 /* /services runs a 547x547 `img-frame-1-1` in a full-bleed row instead of the
    16:9 band, radius 12 — measured on the export (tncld#92). */
-/* `margin-left: auto` is a KNOWN DEVIATION, not the original: the export
-   centres the frame above 991 (x = 446.4 with 446.4 to spare at 1440, and
-   686.4/686.4 at 1920, on all six blocks) via `.img-wrapper`'s
-   `justify-content: center` (css/tncld.webflow.css:2879). Tracked as tncld#155
-   and left in place here because #141 is a height ticket and this is 447px of
-   purely horizontal displacement. */
+/* Centred above 991 — the export puts the frame at x = 446.4 with 446.4 to spare
+   at 1440, and 686.4/686.4 at 1920, on all six blocks, via `.img-wrapper`'s
+   `justify-content: center` (css/tncld.webflow.css:2879) (tncld#155). The 991
+   block below returns `margin-left` to 0. */
 /* The width is also the HEIGHT — `aspect-ratio: 1` — so the original's
    percentage steps at its breakpoints are what makes this page shrink as the
    viewport narrows, and holding 547px is the whole of tncld#141. Same defect
@@ -410,7 +408,7 @@
    +91px each at 1200. `min()` reproduces both halves in one declaration. */
 .section-split__image--square {
   width: min(38%, 34.1875rem);
-  margin: 0 0 0 auto;
+  margin: 0 auto;
   aspect-ratio: 1 / 1;
   border-radius: 0.75rem;
 }
