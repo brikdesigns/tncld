@@ -6,8 +6,8 @@ import { getTechnologyDetail, getTechnologyDetailSlugs } from '@/lib/content';
 // Only the known technology slugs exist; anything else 404s.
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return getTechnologyDetailSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getTechnologyDetailSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -16,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const page = getTechnologyDetail(slug);
+  const page = await getTechnologyDetail(slug);
   if (!page) return {};
   return { title: page.title, description: page.lede };
 }
@@ -33,7 +33,7 @@ export default async function TechnologyDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const page = getTechnologyDetail(slug);
+  const page = await getTechnologyDetail(slug);
   if (!page) notFound();
   return <ResourcePage page={page} />;
 }

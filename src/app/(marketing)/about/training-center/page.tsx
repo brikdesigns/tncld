@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  * Live's rental form posts to Webflow behind a reCAPTCHA; here it is the
  * FormPage mailto path, so there is no form handler to protect and no captcha.
  */
-export default function TrainingCenterPage() {
-  const page = getSectionPage('training-center');
+export default async function TrainingCenterPage() {
+  const page = await getSectionPage('training-center');
   return <PageSections sections={page.sections} images={page.images} />;
 }

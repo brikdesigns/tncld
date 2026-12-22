@@ -17,14 +17,15 @@ import { fileURLToPath } from 'node:url';
 import {
   imageKeysUsed,
   markdownPageToPortal,
+  PORTAL_PROJECT_ID,
   resolveImages,
   typedSectionToPortal,
 } from './lib/portal-cms-map.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** TNCLD's web-design setup project on prod (`web-design-setup-e784ad7f`). */
-export const PROJECT_ID = '53843536-0240-4f65-9b63-dc7740afbc54';
+/** TNCLD's web-design setup project on prod; the read path uses the same id. */
+export const PROJECT_ID = PORTAL_PROJECT_ID;
 export const COMPANY_SLUG = 'tennessee-centers-for-laser-dentistry';
 
 /** Keys of `dental` the seed reads, and the ones it leaves, with the reason. */

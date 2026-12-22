@@ -19,6 +19,9 @@
  * Proposed in https://github.com/brikdesigns/tncld/issues/55#issuecomment-7963401654.
  */
 
+/** TNCLD's web-design setup project in the portal (`web-design-setup-e784ad7f`). */
+export const PORTAL_PROJECT_ID = '53843536-0240-4f65-9b63-dc7740afbc54';
+
 /**
  * Each listed section type keeps its list under `items`, with the editor's
  * `title` / `description` read from the type's own item keys.
@@ -181,4 +184,78 @@ export function markdownPageFromPortal(sections) {
       return out;
     }),
   };
+}
+
+/**
+ * The seed stores every `image` as the path it named, so a page read back has
+ * no `images` map. The renderer looks each one up as `images[image]`; mapping
+ * every path to itself gives it the same value the file-based read gives.
+ */
+function imagesByPath(value, images = {}) {
+  if (Array.isArray(value)) value.forEach((v) => imagesByPath(v, images));
+  else if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) {
+      if (k === 'image' && typeof v === 'string') images[v] = v;
+      else imagesByPath(v, images);
+    }
+  }
+  return images;
+}
+
+const bySortOrder = (a, b) => a.sort_order - b.sort_order;
+
+/**
+ * The portal's public rows → TNCLD's `dental` content shape (tncld#55 AC2):
+ * the inverse of scripts/build-portal-seed.mjs's page plan.
+ *
+ * `pages` are `cms_public_v1_pages` rows (`path`, `sort_order`), `sections`
+ * are `cms_public_v1_sections` rows (`page_path`, `section_type`, `content`,
+ * `sort_order`), `footer` is the `site-settings/footer` entry's `data`.
+ * A page whose path has no TNCLD route is skipped: the site cannot render it.
+ */
+export function contentFromPortal({ pages, sections, footer }) {
+  const rowsByPath = new Map();
+  for (const s of [...sections].sort(bySortOrder)) {
+    if (!rowsByPath.has(s.page_path)) rowsByPath.set(s.page_path, []);
+    rowsByPath.get(s.page_path).push(s);
+  }
+  const typed = (path) => {
+    const out = (rowsByPath.get(path) ?? []).map((r) => typedSectionFromPortal(r.content));
+    return { images: imagesByPath(out), sections: out };
+  };
+  const markdown = (path) => {
+    const rows = rowsByPath.get(path) ?? [];
+    if (rows[0]?.section_type !== 'intro') {
+      throw new Error(`content: ${path} has no public intro section, so the page has no title`);
+    }
+    return markdownPageFromPortal(rows);
+  };
+
+  for (const path of ['/', '/about']) {
+    if (!rowsByPath.has(path)) {
+      throw new Error(`content: no public sections for ${path} — is the portal project's public_cms_read on?`);
+    }
+  }
+  const dental = {
+    home: typed('/'),
+    about: typed('/about'),
+    contact: {},
+    footer: footer ?? undefined,
+    sectionPages: {},
+    pages: {},
+    serviceDetails: {},
+    technologyDetails: {},
+  };
+  for (const { path } of [...pages].sort(bySortOrder)) {
+    if (!rowsByPath.has(path)) continue;
+    const [, top, child, extra] = path.split('/');
+    if (extra !== undefined) continue;
+    if (child === undefined) {
+      if (top === 'services' || top === 'patient-resources') dental.sectionPages[top] = typed(path);
+    } else if (top === 'about') dental.sectionPages[child] = typed(path);
+    else if (top === 'services') dental.serviceDetails[child] = markdown(path);
+    else if (top === 'patient-resources') dental.pages[child] = markdown(path);
+    else if (top === 'technology') dental.technologyDetails[child] = markdown(path);
+  }
+  return dental;
 }
