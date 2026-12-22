@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { Fragment, type ComponentProps } from 'react';
 import Image from 'next/image';
 import { Button } from '@brikdesigns/bds';
 import type {
@@ -397,7 +397,13 @@ function Cards({
     <section className={`section-cards section-cards--${variant}`} aria-labelledby={headingId}>
       <div className="section-cards__intro">
         <h2 id={headingId} className="section-cards__title">
-          {section.title}
+          {/* A `\n` in the title is the original's `<br>` (tncld#140). */}
+          {section.title.split('\n').map((line, i) => (
+            <Fragment key={line}>
+              {i > 0 ? <br /> : null}
+              {line}
+            </Fragment>
+          ))}
         </h2>
         {section.body ? <p className="section-cards__body">{section.body}</p> : null}
       </div>
