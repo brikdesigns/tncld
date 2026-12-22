@@ -15,7 +15,7 @@ export const metadata: Metadata = {
  * This is the reusable pattern the other interior pages follow. Copy is the
  * real TNCLD content migrated from the live original (tncld#56).
  */
-export default function AboutPage() {
-  const about = getAboutContent();
+export default async function AboutPage() {
+  const about = await getAboutContent();
   return <PageSections sections={about.sections} images={about.images} />;
 }

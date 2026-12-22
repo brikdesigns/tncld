@@ -1,12 +1,20 @@
 import { marked } from 'marked';
 import cmsData from '../../json/cms-data.json';
+import { loadPortalContent } from './portal-content';
 import { sanitizeHtml } from './sanitize';
 
 /**
- * Typed reader over the migrated Webflow content (`json/cms-data.json`). The
- * file is industry-scoped (dental / finance / real-estate / small-business);
- * TNCLD is the `dental` industry. This is the file-based content source for the
- * rebuild — the eventual swap to Supabase is tracked in tncld#55.
+ * Typed reader over TNCLD's content. Two sources, one shape (tncld#55):
+ *
+ * - `file` (the default): the migrated Webflow content in `json/cms-data.json`.
+ *   The file is industry-scoped (dental / finance / real-estate /
+ *   small-business); TNCLD is the `dental` industry.
+ * - `portal`: the portal CMS, read with the anon key through its public views
+ *   (src/lib/portal-content.ts) and mapped back into the same shape.
+ *
+ * `TNCLD_CONTENT_SOURCE` picks one. It stays `file` on a deploy until the
+ * portal project's rows are public (`public_cms_read`); with `portal` and no
+ * public rows the build fails rather than render empty pages.
  *
  * The home/about/services copy is the real TNCLD content migrated from the
  * Notion "TNCLD Website" DB (tncld#56). Templates render whatever the source
@@ -584,7 +592,8 @@ interface IndustryContent {
   name: string;
   home: HomeContent;
   about: AboutContent;
-  services: ServicesContent;
+  /** Legacy hero + list. No route reads it, so the portal seed leaves it out. */
+  services?: ServicesContent;
   contact?: ContactContent;
   footer?: FooterContent;
   sectionPages?: Record<string, SectionPageContent>;
@@ -593,86 +602,80 @@ interface IndustryContent {
   technologyDetails?: Record<string, PageContent>;
 }
 
-function industry(): IndustryContent {
-  // Boundary cast through `unknown`: the shared cms-data.json is industry-scoped
-  // and heterogeneous — only `dental` conforms to IndustryContent's rich shape
-  // (the other industries keep the old thin `home`), and a JSON import widens
-  // section discriminants (`type`) to `string`, which a direct assertion can't
-  // reconcile with the HomeSection union. The data is validated separately by
-  // scripts/check-content.mjs and the tncld#89 section map.
-  return (cmsData as unknown as Record<string, IndustryContent>)[INDUSTRY];
+type ContentSource = 'file' | 'portal';
+
+function contentSource(): ContentSource {
+  const source = process.env.TNCLD_CONTENT_SOURCE ?? 'file';
+  if (source !== 'file' && source !== 'portal') {
+    throw new Error(`content: TNCLD_CONTENT_SOURCE must be "file" or "portal", not "${source}"`);
+  }
+  return source;
 }
 
-export function getHomeContent(): HomeContent {
-  return industry().home;
+let portalContent: Promise<IndustryContent> | undefined;
+
+function industry(): Promise<IndustryContent> {
+  // Boundary cast through `unknown`, for both sources. The shared
+  // cms-data.json is industry-scoped and heterogeneous — only `dental`
+  // conforms to IndustryContent's rich shape (the other industries keep the
+  // old thin `home`), and a JSON import widens section discriminants (`type`)
+  // to `string`, which a direct assertion can't reconcile with the HomeSection
+  // union. The file is validated by scripts/check-content.mjs and the tncld#89
+  // section map; the portal read by scripts/test-portal-cms-map.mjs, which
+  // proves the seeded rows assemble back into the file's content.
+  if (contentSource() === 'portal') {
+    // One read per server process: every route of a build shares it.
+    // A failed read is not kept, so a dev server retries it on the next request.
+    portalContent ??= (loadPortalContent() as Promise<IndustryContent>).catch((error) => {
+      portalContent = undefined;
+      throw error;
+    });
+    return portalContent;
+  }
+  return Promise.resolve((cmsData as unknown as Record<string, IndustryContent>)[INDUSTRY]);
 }
 
-export function getServicesContent(): ServicesContent {
-  return industry().services;
+export async function getHomeContent(): Promise<HomeContent> {
+  return (await industry()).home;
 }
 
-export function getAboutContent(): AboutContent {
-  return industry().about;
+export async function getAboutContent(): Promise<AboutContent> {
+  return (await industry()).about;
 }
 
 /**
  * One of the five section-structured interior pages by key (tncld#92). Throws
  * rather than returning null: unlike a CMS slug these five are a fixed set the
- * routes name literally, so a miss is a content-file defect that should fail
- * the build, not 404 in front of a visitor. scripts/check-content.mjs asserts
- * the same set.
+ * routes name literally, so a miss is a content defect that should fail the
+ * build, not 404 in front of a visitor. scripts/check-content.mjs asserts the
+ * same set for the file source.
  */
-export function getSectionPage(key: string): SectionPageContent {
-  const page = industry().sectionPages?.[key];
+export async function getSectionPage(key: string): Promise<SectionPageContent> {
+  const page = (await industry()).sectionPages?.[key];
   if (!page) {
     throw new Error(
-      `content: no sectionPages entry for "${key}" in json/cms-data.json (dental.sectionPages)`,
+      `content: no sectionPages entry for "${key}" (${contentSource()} source, dental.sectionPages)`,
     );
   }
   return page;
 }
 
-export function getContactContent(): ContactContent {
-  return industry().contact ?? {};
+export async function getContactContent(): Promise<ContactContent> {
+  return (await industry()).contact ?? {};
 }
 
 /**
  * Footer link groups + hours (tncld#129). Throws like getSectionPage() rather
  * than degrading to an empty footer: this renders on every route, so a missing
- * source is a content-file defect that should fail the build rather than
- * quietly drop the practice's hours off the whole site.
+ * source is a content defect that should fail the build rather than quietly
+ * drop the practice's hours off the whole site.
  */
-export function getFooterContent(): FooterContent {
-  const footer = industry().footer;
+export async function getFooterContent(): Promise<FooterContent> {
+  const footer = (await industry()).footer;
   if (!footer) {
-    throw new Error('content: no footer entry in json/cms-data.json (dental.footer)');
+    throw new Error(`content: no footer entry (${contentSource()} source, dental.footer)`);
   }
   return footer;
-}
-
-/** URL-safe slug for a service title, e.g. "Cleaning Exam" → "cleaning-exam". */
-export function serviceSlug(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-/** Every service, tagged with its route slug — used by the detail routes. */
-export function getServiceList(): (ServiceItem & { slug: string })[] {
-  return getServicesContent().serviceList.map((service) => ({
-    ...service,
-    slug: serviceSlug(service.title),
-  }));
-}
-
-/** A single service by slug, or null if no service maps to it. */
-export function getServiceBySlug(slug: string): ServiceItem | null {
-  return (
-    getServicesContent().serviceList.find(
-      (service) => serviceSlug(service.title) === slug,
-    ) ?? null
-  );
 }
 
 /**
@@ -695,50 +698,50 @@ function renderPage(page: PageContent): RenderedPage {
   };
 }
 
-function pages(): Record<string, PageContent> {
-  return industry().pages ?? {};
+async function pages(): Promise<Record<string, PageContent>> {
+  return (await industry()).pages ?? {};
 }
 
 /** Every generic content page slug — used to statically generate the routes. */
-export function getResourceSlugs(): string[] {
-  return Object.keys(pages());
+export async function getResourceSlugs(): Promise<string[]> {
+  return Object.keys(await pages());
 }
 
 /**
  * A generic content page by slug, with each section rendered to sanitized HTML.
  * Returns null for an unknown slug so the route can 404.
  */
-export function getResourcePage(slug: string): RenderedPage | null {
-  const page = pages()[slug];
+export async function getResourcePage(slug: string): Promise<RenderedPage | null> {
+  const page = (await pages())[slug];
   return page ? renderPage(page) : null;
 }
 
-function serviceDetails(): Record<string, PageContent> {
-  return industry().serviceDetails ?? {};
+async function serviceDetails(): Promise<Record<string, PageContent>> {
+  return (await industry()).serviceDetails ?? {};
 }
 
-function technologyDetails(): Record<string, PageContent> {
-  return industry().technologyDetails ?? {};
+async function technologyDetails(): Promise<Record<string, PageContent>> {
+  return (await industry()).technologyDetails ?? {};
 }
 
 /** Every service-detail slug — used to statically generate `/services/[slug]`. */
-export function getServiceDetailSlugs(): string[] {
-  return Object.keys(serviceDetails());
+export async function getServiceDetailSlugs(): Promise<string[]> {
+  return Object.keys(await serviceDetails());
 }
 
 /** The rich, section-structured detail page for a service (tncld#68). */
-export function getServiceDetail(slug: string): RenderedPage | null {
-  const page = serviceDetails()[slug];
+export async function getServiceDetail(slug: string): Promise<RenderedPage | null> {
+  const page = (await serviceDetails())[slug];
   return page ? renderPage(page) : null;
 }
 
 /** Every technology-detail slug — used to statically generate `/technology/[slug]`. */
-export function getTechnologyDetailSlugs(): string[] {
-  return Object.keys(technologyDetails());
+export async function getTechnologyDetailSlugs(): Promise<string[]> {
+  return Object.keys(await technologyDetails());
 }
 
 /** The rich, section-structured detail page for a technology (tncld#68). */
-export function getTechnologyDetail(slug: string): RenderedPage | null {
-  const page = technologyDetails()[slug];
+export async function getTechnologyDetail(slug: string): Promise<RenderedPage | null> {
+  const page = (await technologyDetails())[slug];
   return page ? renderPage(page) : null;
 }

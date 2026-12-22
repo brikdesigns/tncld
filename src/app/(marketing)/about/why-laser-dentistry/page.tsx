@@ -18,7 +18,7 @@ export const metadata: Metadata = {
  * the closing band. That is export drift, and the live Data API is the spec
  * where the two disagree (markdown/fidelity-method.md § Step 1).
  */
-export default function WhyLaserDentistryPage() {
-  const page = getSectionPage('why-laser-dentistry');
+export default async function WhyLaserDentistryPage() {
+  const page = await getSectionPage('why-laser-dentistry');
   return <PageSections sections={page.sections} images={page.images} />;
 }

@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPlan, buildSql } from './build-portal-seed.mjs';
 import {
+  contentFromPortal,
   markdownPageFromPortal,
   markdownPageToPortal,
   resolveImages,
@@ -101,4 +102,56 @@ const sql = buildSql(plan, { stem: '2026-01-01_test' });
 assert.match(sql, /-- @expect production: 0/);
 assert.equal(plan.pages.reduce((n, p) => n + p.sections.length, 0), checked, 'every checked section is in the plan');
 
-console.log(`ok — ${checked} sections across ${plan.pages.length} pages read back unchanged, raw and after an editor save`);
+// The read path (AC2): the seeded rows, as the public views return them,
+// assemble back into the content the file-based read gives every route.
+/**
+ * Each `image` replaced by the path the renderer ends up with: PageSections and
+ * Inquiry look a key up in `images`; TreatmentTabs uses a tab's `image` as the
+ * path it already is. Every keyed lookup in the source resolves, so a value
+ * that is not a key is one of those paths.
+ */
+function asRendered(value, images) {
+  if (Array.isArray(value)) return value.map((v) => asRendered(v, images));
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = k === 'image' && typeof v === 'string' ? (images[v] ?? v) : asRendered(v, images);
+    }
+    return out;
+  }
+  return value;
+}
+const renderedGroup = (g) => asRendered(g.sections, g.images ?? {});
+
+function viewRows(save) {
+  const rows = {
+    pages: plan.pages.map((p) => ({ path: p.path, sort_order: p.order })).reverse(),
+    sections: plan.pages
+      .flatMap((p) => p.sections.map((s) => ({ page_path: p.path, section_type: s.section_type, content: save(s.content), sort_order: s.sort_order })))
+      .reverse(),
+    footer: plan.footer,
+  };
+  return JSON.parse(JSON.stringify(rows)); // jsonb drops `undefined`, as the views do
+}
+for (const [label, save] of [['raw', (c) => c], ['after editor save', editorSave]]) {
+  const read = contentFromPortal(viewRows(save));
+  assert.deepStrictEqual(renderedGroup(read.home), renderedGroup(dental.home), `home reads back (${label})`);
+  assert.deepStrictEqual(renderedGroup(read.about), renderedGroup(dental.about), `about reads back (${label})`);
+  assert.deepStrictEqual(Object.keys(read.sectionPages).sort(), Object.keys(dental.sectionPages).sort(), `sectionPages keys (${label})`);
+  for (const [k, v] of Object.entries(dental.sectionPages)) {
+    assert.deepStrictEqual(renderedGroup(read.sectionPages[k]), renderedGroup(v), `sectionPages.${k} reads back (${label})`);
+  }
+  for (const group of ['pages', 'serviceDetails', 'technologyDetails']) {
+    assert.deepStrictEqual(read[group], dental[group], `${group} reads back (${label})`);
+    assert.deepStrictEqual(Object.keys(read[group]), Object.keys(dental[group]), `${group} keep their order (${label})`);
+  }
+  assert.deepStrictEqual(read.footer, dental.footer, `footer reads back (${label})`);
+  assert.deepStrictEqual(read.contact, dental.contact ?? {}, `contact reads back (${label})`);
+}
+assert.throws(
+  () => contentFromPortal({ pages: [], sections: [], footer: null }),
+  /public_cms_read/,
+  'an empty read (project not public) fails loudly instead of rendering empty pages',
+);
+
+console.log(`ok — ${checked} sections across ${plan.pages.length} pages read back unchanged, raw and after an editor save; the read path assembles every route`);

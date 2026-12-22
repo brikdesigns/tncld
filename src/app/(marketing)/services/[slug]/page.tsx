@@ -6,8 +6,8 @@ import { getServiceDetail, getServiceDetailSlugs } from '@/lib/content';
 // Only the known service slugs exist; anything else 404s.
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return getServiceDetailSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getServiceDetailSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -16,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const page = getServiceDetail(slug);
+  const page = await getServiceDetail(slug);
   if (!page) return {};
   return { title: page.title, description: page.lede };
 }
@@ -32,7 +32,7 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const page = getServiceDetail(slug);
+  const page = await getServiceDetail(slug);
   if (!page) notFound();
   return <ResourcePage page={page} />;
 }
