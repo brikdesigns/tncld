@@ -289,10 +289,12 @@ export interface PaymentsSection {
  * home's photo-with-a-floating-card (`split`), `1-column-cta` the compact 463px
  * centred band (`center`), and `1-column-cta-center-lg` the 1000px closing band
  * every interior page ends on, whose heading measures 72.8px (`center-lg`).
+ * A fourth, `section_intro` (`intro`), is the left-aligned band live's
+ * /about/why-laser-dentistry carries above its closing band (tncld#299).
  */
 export interface CtaSection {
   type: 'cta';
-  variant?: 'split' | 'center' | 'center-lg';
+  variant?: 'split' | 'center' | 'center-lg' | 'intro';
   title: string;
   body: string;
   image?: string;
