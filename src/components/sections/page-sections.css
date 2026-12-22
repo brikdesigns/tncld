@@ -1104,6 +1104,50 @@
   line-height: 1.5;
 }
 
+/* ── Photo cards: portrait (doctors) and landscape (Related Pages), tncld#140 ──
+ * The original's `.section_videos`, measured with getComputedStyle against the
+ * rendered export at 1440. It differs from the icon and numeral grids above in
+ * five ways, so these rules are scoped to the two photo variants and leave the
+ * other routes' cards alone:
+ *  - `.container-lg.stacked` carries a Webflow clearfix (`::before` / `::after`)
+ *    that is a flex item, so it adds the 48px "huge" gap above the intro and
+ *    below the cards — 176px of section padding, against the 128px here.
+ *  - The intro heading is `text_heading-lg` (45.5px, 54.6px line box), not the
+ *    36px the icon variant uses.
+ *  - Cards gap 16px (copy and media), not 20px / 8px, and the card is
+ *    `justify-content: space-between` so the buttons sit on one line.
+ *  - The card title is `h4.subtitle`: 16px / 20px, bold, uppercase.
+ *  - The button is 64px (`.button-primary`), the same lift as #104. */
+.section-cards--portrait,
+.section-cards--landscape {
+  padding-block: calc(var(--bds-space-2400) + var(--bds-space-1200));
+}
+.section-cards--portrait .section-cards__title,
+.section-cards--landscape .section-cards__title {
+  font-size: var(--bds-font-size-1000);
+  line-height: 1.2;
+}
+.section-cards--portrait .section-cards__card,
+.section-cards--landscape .section-cards__card {
+  justify-content: space-between;
+  gap: var(--bds-space-400);
+}
+.section-cards--portrait .section-cards__copy,
+.section-cards--landscape .section-cards__copy {
+  gap: var(--bds-space-400);
+}
+.section-cards--portrait .section-cards__card-title,
+.section-cards--landscape .section-cards__card-title {
+  font-size: var(--bds-font-size-100);
+  line-height: 1.25;
+  font-weight: var(--bds-font-weight-bold);
+  text-transform: uppercase;
+}
+.section-cards--portrait .section-cards__card .bds-button,
+.section-cards--landscape .section-cards__card .bds-button {
+  height: var(--bds-size-1600);
+}
+
 /* ── Values (4-column-card-center, tncld#92) ──────────────────────────
  * 308x160 cards at a 16px gutter under a centred heading. The original puts a
  * Font Awesome glyph above each title with no accessible name; the rebuild
@@ -1166,11 +1210,14 @@
   /* Live `section_4-col`: 128px of section padding plus 128px on the
      `.layout_flex` grid around the heading and widget, 953px at 1440 against
      the 740px this was (tncld#281). Steps to 57.5px + 57.5px at 991. */
-  padding: calc(var(--bds-space-2400) * 2) 1.5rem;
+  padding: calc(var(--bds-space-2400) * 2) 1.5rem var(--bds-space-2400);
 }
 .section-reviews-embed__intro {
   max-width: 51.1875rem; /* 819px — the original's tight centred measure */
-  margin: 0 auto var(--bds-space-1200);
+  /* tncld#140: 128px between the heading block and the widget at 1440 — the
+     `.layout_flex.stacked` grid's own bottom padding — against the 48px this
+     was. The 991 block restores 48px, which is not re-measured. */
+  margin: 0 auto var(--bds-space-2400);
   text-align: center;
 }
 .section-reviews-embed__title {
@@ -1209,6 +1256,11 @@
  * a different card shape from the 40px-radius grids above, measured on the
  * export, not assumed to match them. */
 .section-principles {
+  /* tncld#140: the original's `.section_2-column` is `min-height: 100svh` with
+     its content centred, so the band is a viewport tall (900px in the 900px
+     window it was measured in) rather than the 752px its content makes. */
+  min-height: 100svh;
+  align-content: center;
   display: grid;
   /* Same correction as `.section-cards__grid`: the original's
      `.layout-2-column` is a flex row (css/tncld.webflow.css:3560) that becomes
@@ -1707,6 +1759,9 @@
   .section-reviews-embed {
     padding-block: 7.1875rem;
   }
+  .section-reviews-embed__intro {
+    margin-bottom: var(--bds-space-1200);
+  }
   /* The second half of the section-title ramp (tncld#146) — see the note at the
      head of this file. The original re-points `.text_heading-lg` at
      `--font-size--800` (36px) here and holds it flat through 767 and 479, so
@@ -1832,6 +1887,28 @@
   /* The original's `.inner-padding.center` steps 16 -> 20px here (#147). */
   .section-cards__intro {
     padding-inline: var(--bds-space-500);
+  }
+  /* tncld#140, measured on the export at 991 / 767 / 479: the photo cards'
+     section padding steps to 57.5px and the clearfix gap to 12px (heading
+     offset 70px against 128px), the heading holds 36px, the card's inner gap
+     is 12px (the grid gutter stays 16px), and the Related Pages button drops to 56px while the doctor cards'
+     stays 64px. */
+  .section-cards--portrait,
+  .section-cards--landscape {
+    padding-block: calc(var(--bds-space-1400) + var(--bds-space-300));
+  }
+  .section-cards--portrait .section-cards__title,
+  .section-cards--landscape .section-cards__title {
+    font-size: var(--bds-font-size-800);
+  }
+  .section-cards--portrait .section-cards__card,
+  .section-cards--landscape .section-cards__card,
+  .section-cards--portrait .section-cards__copy,
+  .section-cards--landscape .section-cards__copy {
+    gap: var(--bds-space-300);
+  }
+  .section-cards--landscape .section-cards__card .bds-button {
+    height: var(--bds-size-1400);
   }
   .section-steps__title {
     width: calc((min(100%, 74rem) - 2.5rem) * 0.7);

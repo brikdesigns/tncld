@@ -50,6 +50,9 @@ export function BioCard({
       </div>
       {card.action ? (
         <Button
+          // 64px like every other card action on the page: `xl` for the type
+          // ramp, page-sections.css lifts the height (tncld#104, #140).
+          size="xl"
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
           // "Read Bio" is repeated on all three cards in the original, so the
