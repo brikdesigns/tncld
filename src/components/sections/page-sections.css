@@ -974,7 +974,12 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 56.25rem; /* 900px — live `section_cta` at 1440, 991, 767, 479 (tncld#281) */
+  /* One viewport, as the original sets it: `.section_cta { height: 100vh;
+     min-height: 100vh }` (css/tncld.webflow.css:2534). tncld#281's 900px and
+     the 1000px before it were each this rule read at one viewport height, so
+     the band was 100px short of live in a 1000px-tall window (tncld#299).
+     `min-height` alone, so copy that outgrows a short window is not clipped. */
+  min-height: 100vh;
   padding: 1rem 1.5rem;
   text-align: center;
 }
@@ -990,6 +995,58 @@
 .section-cta--center-lg .section-cta__body {
   margin-left: auto;
   margin-right: auto;
+}
+
+/* `section_intro` (tncld#299) — "Beyond Traditional Procedures" on
+   /about/why-laser-dentistry. Left-aligned in the 1280px container, body at full
+   container width, a 52px button. It rendered as the centred 70% `--center`
+   band, which wrapped the body to 2-3x the lines below 991 and made the band
+   126 / 168 / 278px taller than live at 991 / 767 / 479. Measured on
+   tncld.webflow.io with getComputedStyle (the export predates the section):
+
+     width   section pad      stack gap   heading -> body   button
+     1440    128 / 128        48          16                52px, auto width
+     991     57.5 / 57.5      12          12                52px, auto width
+     <=767   85 / 45          12          12                52px, full width
+
+   The stack gap also sits above the heading and below the button — Webflow's
+   `.w-container` :before/:after become flex items — so it folds into the
+   padding here. */
+.section-cta--intro {
+  max-width: none;
+  padding: calc(var(--bds-space-2400) + var(--bds-space-1200)) var(--bds-space-500);
+}
+.section-cta--intro .section-cta__copy {
+  max-width: 80rem;
+  margin: 0 auto;
+}
+.section-cta--intro .section-cta__title {
+  margin-bottom: var(--bds-space-400);
+}
+.section-cta--intro .section-cta__body {
+  max-width: none;
+  margin-bottom: var(--bds-space-1200);
+}
+.section-cta--intro .section-cta__copy .bds-button {
+  height: var(--bds-size-1300);
+}
+@media (max-width: 61.9375rem) {
+  .section-cta--intro {
+    padding-block: calc(3.59375rem + var(--bds-space-300));
+  }
+  .section-cta--intro .section-cta__title,
+  .section-cta--intro .section-cta__body {
+    margin-bottom: var(--bds-space-300);
+  }
+}
+@media (max-width: 47.9375rem) {
+  .section-cta--intro {
+    padding-block: calc(5.3125rem + var(--bds-space-300))
+      calc(2.8125rem + var(--bds-space-300));
+  }
+  .section-cta--intro .section-cta__copy .bds-button {
+    width: 100%;
+  }
 }
 
 /* ── Cards (3-column-card + its image variants, tncld#92) ─────────────
