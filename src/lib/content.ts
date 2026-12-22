@@ -574,6 +574,25 @@ export interface FooterContent {
   hours: FooterHours;
 }
 
+/** One link in the header's utility bar. */
+export interface HeaderUtilityLink {
+  icon: 'phone' | 'address' | 'message';
+  label: string;
+  href: string;
+  /** Opens in a new tab, as live's map link does. */
+  external?: boolean;
+}
+
+/**
+ * The utility bar above the nav (tncld#304): phone, address and Contact Us.
+ * Copied from LIVE (tncld.webflow.io), not the export: live links the phone
+ * with `tel:` and the address to Google Maps, and spells "Miller" where the
+ * export has "Miler".
+ */
+export interface HeaderContent {
+  utility: HeaderUtilityLink[];
+}
+
 /** A section whose markdown body has been rendered to sanitized HTML. */
 export interface RenderedSection {
   title: string;
@@ -599,6 +618,7 @@ interface IndustryContent {
   services?: ServicesContent;
   contact?: ContactContent;
   footer?: FooterContent;
+  header?: HeaderContent;
   sectionPages?: Record<string, SectionPageContent>;
   pages?: Record<string, PageContent>;
   serviceDetails?: Record<string, PageContent>;
@@ -679,6 +699,19 @@ export async function getFooterContent(): Promise<FooterContent> {
     throw new Error(`content: no footer entry (${contentSource()} source, dental.footer)`);
   }
   return footer;
+}
+
+/**
+ * The header's utility bar (tncld#304). Throws like getFooterContent(): it
+ * renders on every route, so a missing source should fail the build rather
+ * than quietly drop the practice's phone number off the whole site.
+ */
+export async function getHeaderContent(): Promise<HeaderContent> {
+  const header = (await industry()).header;
+  if (!header) {
+    throw new Error(`content: no header entry (${contentSource()} source, dental.header)`);
+  }
+  return header;
 }
 
 /**

@@ -1993,6 +1993,26 @@
           }
         ]
       }
+    },
+    "header": {
+      "utility": [
+        {
+          "icon": "phone",
+          "label": "615-595-8070",
+          "href": "tel:615-595-8070"
+        },
+        {
+          "icon": "address",
+          "label": "204 Miller Springs Ct. Suite 200, Franklin, TN 37064",
+          "href": "https://maps.app.goo.gl/QQc2EWmMkyX851cJ7",
+          "external": true
+        },
+        {
+          "icon": "message",
+          "label": "Contact Us",
+          "href": "/contact"
+        }
+      ]
     }
   },
   "finance": {

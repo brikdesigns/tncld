@@ -210,10 +210,11 @@ const bySortOrder = (a, b) => a.sort_order - b.sort_order;
  *
  * `pages` are `cms_public_v1_pages` rows (`path`, `sort_order`), `sections`
  * are `cms_public_v1_sections` rows (`page_path`, `section_type`, `content`,
- * `sort_order`), `footer` is the `site-settings/footer` entry's `data`.
+ * `sort_order`), `footer` and `header` are the `site-settings/footer` and
+ * `site-settings/header` entries' `data`.
  * A page whose path has no TNCLD route is skipped: the site cannot render it.
  */
-export function contentFromPortal({ pages, sections, footer }) {
+export function contentFromPortal({ pages, sections, footer, header }) {
   const rowsByPath = new Map();
   for (const s of [...sections].sort(bySortOrder)) {
     if (!rowsByPath.has(s.page_path)) rowsByPath.set(s.page_path, []);
@@ -241,6 +242,7 @@ export function contentFromPortal({ pages, sections, footer }) {
     about: typed('/about'),
     contact: {},
     footer: footer ?? undefined,
+    header: header ?? undefined,
     sectionPages: {},
     pages: {},
     serviceDetails: {},
