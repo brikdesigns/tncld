@@ -29,7 +29,7 @@ export const PROJECT_ID = PORTAL_PROJECT_ID;
 export const COMPANY_SLUG = 'tennessee-centers-for-laser-dentistry';
 
 /** Keys of `dental` the seed reads, and the ones it leaves, with the reason. */
-const SEEDED = ['home', 'about', 'sectionPages', 'pages', 'serviceDetails', 'technologyDetails', 'footer'];
+const SEEDED = ['home', 'about', 'sectionPages', 'pages', 'serviceDetails', 'technologyDetails', 'footer', 'header'];
 const NOT_SEEDED = {
   slug: 'industry id, not content',
   name: 'industry name, not content',
@@ -104,7 +104,7 @@ export function buildPlan(dental) {
       sort_order: i,
     }));
   }
-  return { pages, footer: dental.footer };
+  return { pages, footer: dental.footer, header: dental.header };
 }
 
 function displayName(s) {
@@ -133,7 +133,8 @@ export function buildSql(plan, { stem }) {
 --   Seed Tennessee Centers for Laser Dentistry's site content into the portal
 --   CMS, on its web-design setup project (web-design-setup-e784ad7f):
 --   ${plan.pages.length} project_pages, ${sectionCount} page_sections, and one cms_collection
---   ("Site Settings") holding the footer as one published cms_entry.
+--   ("Site Settings") holding the footer and the header's utility bar as two
+--   published cms_entries.
 --   Every page and section is content_status 'approved'. Nothing is public:
 --   the project's public_cms_read stays false, so the anon views return none
 --   of it until that flag is turned on.
@@ -200,14 +201,19 @@ ${p.sections
 `);
   }
 
-  out.push(`-- Footer: site-wide, so it is a collection entry, not a page.
+  out.push(`-- Footer and header: site-wide, so they are collection entries, not pages.
 INSERT INTO public.cms_collections (project_id, company_id, name, slug, singular_name, description, collection_type, max_entries)
 SELECT p.id, p.company_id, 'Site Settings', 'site-settings', 'Site Setting',
-       'Site-wide content that belongs to no page: the footer.', 'generic', NULL
+       'Site-wide content that belongs to no page: the footer and the header''s utility bar.', 'generic', NULL
   FROM public.projects p WHERE p.id = ${P};
 INSERT INTO public.cms_entries (collection_id, project_id, company_id, title, slug, data, status, published_at)
-SELECT c.id, c.project_id, c.company_id, 'Footer', 'footer', ${jsonLit(plan.footer)}, 'published', now()
-  FROM public.cms_collections c WHERE c.project_id = ${P} AND c.slug = 'site-settings';
+SELECT c.id, c.project_id, c.company_id, v.title, v.slug, v.data, 'published', now()
+  FROM public.cms_collections c,
+  (VALUES
+    ('Footer', 'footer', ${jsonLit(plan.footer)}),
+    ('Header', 'header', ${jsonLit(plan.header)})
+  ) AS v(title, slug, data)
+ WHERE c.project_id = ${P} AND c.slug = 'site-settings';
 
 DO $guard$
 DECLARE pages int; sections int; collections int; entries int;
@@ -216,8 +222,8 @@ BEGIN
   SELECT count(*) INTO sections FROM public.page_sections WHERE project_id = ${P};
   SELECT count(*) INTO collections FROM public.cms_collections WHERE project_id = ${P};
   SELECT count(*) INTO entries FROM public.cms_entries WHERE project_id = ${P};
-  IF pages <> ${plan.pages.length} OR sections <> ${sectionCount} OR collections <> 1 OR entries <> 1 THEN
-    RAISE EXCEPTION 'seed wrote % pages, % sections, % collections, % entries; expected ${plan.pages.length}, ${sectionCount}, 1, 1',
+  IF pages <> ${plan.pages.length} OR sections <> ${sectionCount} OR collections <> 1 OR entries <> 2 THEN
+    RAISE EXCEPTION 'seed wrote % pages, % sections, % collections, % entries; expected ${plan.pages.length}, ${sectionCount}, 1, 2',
       pages, sections, collections, entries;
   END IF;
 END $guard$;
@@ -231,7 +237,7 @@ function main() {
   const plan = buildPlan(dental);
   if (args.includes('--plan')) {
     for (const p of plan.pages) console.log(`${p.path}\t${p.title}\t${p.sections.length} sections`);
-    console.log(`${plan.pages.length} pages, ${plan.pages.reduce((n, p) => n + p.sections.length, 0)} sections, footer entry`);
+    console.log(`${plan.pages.length} pages, ${plan.pages.reduce((n, p) => n + p.sections.length, 0)} sections, footer + header entries`);
     return;
   }
   const i = args.indexOf('--out');

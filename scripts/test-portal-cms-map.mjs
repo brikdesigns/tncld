@@ -98,6 +98,7 @@ const expectedRoutes = [
 ];
 assert.deepStrictEqual([...paths].sort(), [...expectedRoutes].sort(), 'every content route is seeded, and nothing else');
 assert.deepStrictEqual(plan.footer, dental.footer, 'footer is seeded as it is');
+assert.deepStrictEqual(plan.header, dental.header, 'header is seeded as it is');
 const sql = buildSql(plan, { stem: '2026-01-01_test' });
 assert.match(sql, /-- @expect production: 0/);
 assert.equal(plan.pages.reduce((n, p) => n + p.sections.length, 0), checked, 'every checked section is in the plan');
@@ -130,6 +131,7 @@ function viewRows(save) {
       .flatMap((p) => p.sections.map((s) => ({ page_path: p.path, section_type: s.section_type, content: save(s.content), sort_order: s.sort_order })))
       .reverse(),
     footer: plan.footer,
+    header: plan.header,
   };
   return JSON.parse(JSON.stringify(rows)); // jsonb drops `undefined`, as the views do
 }
@@ -146,6 +148,7 @@ for (const [label, save] of [['raw', (c) => c], ['after editor save', editorSave
     assert.deepStrictEqual(Object.keys(read[group]), Object.keys(dental[group]), `${group} keep their order (${label})`);
   }
   assert.deepStrictEqual(read.footer, dental.footer, `footer reads back (${label})`);
+  assert.deepStrictEqual(read.header, dental.header, `header reads back (${label})`);
   assert.deepStrictEqual(read.contact, dental.contact ?? {}, `contact reads back (${label})`);
 }
 assert.throws(

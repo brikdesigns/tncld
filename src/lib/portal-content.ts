@@ -38,7 +38,7 @@ export async function loadPortalContent(): Promise<unknown> {
       'content: TNCLD_CONTENT_SOURCE=portal needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY',
     );
   }
-  const [pages, sections, footer] = await Promise.all([
+  const [pages, sections, footer, header] = await Promise.all([
     readAll<{ path: string; sort_order: number }>('cms_public_v1_pages', 'path, sort_order'),
     readAll<{ page_path: string; section_type: string; content: unknown; sort_order: number }>(
       'cms_public_v1_sections',
@@ -48,6 +48,15 @@ export async function loadPortalContent(): Promise<unknown> {
       collection_slug: 'site-settings',
       slug: 'footer',
     }),
+    readAll<{ data: unknown }>('cms_public_v1_entries', 'data', {
+      collection_slug: 'site-settings',
+      slug: 'header',
+    }),
   ]);
-  return contentFromPortal({ pages, sections, footer: footer[0]?.data ?? null });
+  return contentFromPortal({
+    pages,
+    sections,
+    footer: footer[0]?.data ?? null,
+    header: header[0]?.data ?? null,
+  });
 }
