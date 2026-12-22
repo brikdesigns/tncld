@@ -1708,6 +1708,17 @@
   height: var(--bds-size-1600);
 }
 
+/* A long label wraps inside the button instead of pushing the page sideways
+   (tncld#139). `.bds-button` is `white-space: nowrap` and the split actions
+   hold `flex: 1 0 100%` below 767, so "How Technology Improves Your Visit" kept
+   its 404px at a 320px box and `/` scrolled 64px sideways at 360. Both rules
+   bind only when the label would overflow, so no wider band moves. */
+.section-split__actions .bds-button,
+.section-cta__copy .bds-button {
+  max-width: 100%;
+  white-space: normal;
+}
+
 /* ── Responsive section rhythm (tncld#106) ────────────────
  * The 1440 values above are tncld#102's and are not touched here. Below the
  * original's 991 breakpoint it steps its own section padding down, and the
