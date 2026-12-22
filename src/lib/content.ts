@@ -273,6 +273,9 @@ export interface PaymentMethod {
   label: string;
   /** Path under /public — card/cash/check glyph or a financing partner mark. */
   icon?: string;
+  /** A financing partner's wordmark (the original's `.logo-wrapper.sm`), sized
+   *  to 80% of its cell rather than a glyph's 30%. */
+  logo?: boolean;
 }
 
 export interface PaymentsSection {
