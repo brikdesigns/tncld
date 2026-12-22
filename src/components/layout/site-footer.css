@@ -14,15 +14,23 @@
 .site-footer__inner {
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem 3rem;
+  gap: 2rem 2rem;
   max-width: 80rem;
   margin: 0 auto;
   padding: var(--bds-space-2400) 1.5rem;
 }
 
+/* The original's content runs the full 1280px container at 1440; the five link
+   groups at body size need that width, so the side padding drops out once the
+   viewport is wider than the container. */
+@media (min-width: 80rem) {
+  .site-footer__inner {
+    padding-inline: 0;
+  }
+}
+
 .site-footer__brand {
-  flex: 1 1 16rem;
-  max-width: 29rem; /* 462px — the original's brand column at 1440 */
+  flex: 0 1 15rem;
 }
 .site-footer__brand-mark {
   width: auto;
@@ -33,45 +41,81 @@
   margin: 0 0 1rem;
   color: var(--bds-text-secondary);
 }
-.site-footer__cta-link {
-  color: var(--bds-text-link);
+/* The original's four social icons under the brand block (tncld#170); the
+   hrefs are its own, read from tncld.webflow.io. */
+.site-footer__social {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer__social a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+}
+.site-footer__social img {
+  max-width: 1.25rem;
+  max-height: 1.25rem;
+  width: auto;
+  height: auto;
 }
 
-/* The original's four groups, measured on the rendered export (tncld#129):
+/* The original's link groups, measured on the LIVE site (tncld#170) — the
+ * export's footer is not a spec (markdown/fidelity-method.md). Five groups:
+ * About, Services, Patient Resources, Legal, Hours.
  *
- *   width   brand                 groups
- *   1440    171x462, beside       221x770, four columns in a row
- *    991    170x595, above        456x991, still four columns, full width
- *    767    191x436, above        1048x727, one column, 40px between
- *
- * So the column collapse happens at 767, not at 991 — at 991 only the brand
- * moves above the groups, which the flex-wrap on __inner already does once the
- * two flex-bases no longer fit.
+ *   width   footer (nav_footer)   layout
+ *   1440     572px                brand beside, five groups in a row
+ *    991    1848px                one column, brand above
+ *    767    1778px                one column
+ *    479    1799px                one column
  */
-/* Content-sized columns, not four equal ones: the original's measure 97 / 120
-   / 129 / 184px, and forcing them equal made the hours rows wrap two-to-a-line
-   at 1440 where the original fits each on one. */
+/* Content-sized columns, not equal ones: forcing them equal made the hours rows
+   wrap two-to-a-line at 1440 where the original fits each on one. The Legal
+   column is capped because its longest title would otherwise take ~330px. */
 .site-footer__cols {
   flex: 1 1 48rem;
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: auto auto auto minmax(0, 11.875rem) auto;
   justify-content: space-between;
   align-items: start;
-  gap: 3rem 1.5rem;
+  gap: 3rem 1rem;
 }
-@media (max-width: 47.9375rem) {
+/* The live original stacks to ONE column at its tablet breakpoint, 991px, with
+   the brand above and 57.5px of padding — not the export's 767 collapse
+   (tncld#170, measured on tncld.webflow.io: 1848 / 1778 / 1799px tall at
+   991 / 767 / 479). */
+@media (max-width: 61.9375rem) {
+  .site-footer__inner {
+    padding-block: var(--bds-space-1400);
+  }
+  .site-footer__brand {
+    flex-basis: 100%;
+    max-width: 29rem;
+  }
   .site-footer__cols {
     grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
+  }
+  .site-footer__hours-row {
+    flex-direction: column;
+  }
+  .site-footer__bar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
 }
 
 .site-footer__hours dl {
   margin: 0;
 }
-/* Wraps rather than squeezing: in the original's narrow four-column state the
-   value drops under the day, which is why its hours block measures 456px at
-   991 against 221px at 1440. */
+/* Wraps rather than squeezing; below 991 the value always drops under the day,
+   as it does on the original (hours block 456px there against 221px at 1440). */
 .site-footer__hours-row {
   display: flex;
   flex-wrap: wrap;
@@ -94,12 +138,11 @@
  * WCAG 2.1 AA — legible-by-default is the deviation worth taking, and it is
  * the direction that adds accessibility rather than removing it.
  *
- * The cost is measured and bounded: the footer runs 108% of the original at
- * 1440 (583 vs 540) and is within 5% at 991 / 767 / 479, where stacking
- * dominates. The 1440 excess is +43px on a 12,056px page.
+ * The cost is measured and bounded against the live site: 583 vs 572 at 1440
+ * (+1.9%), 1789 vs 1848 / 1778 / 1799 at 991 / 767 / 479 (−3.2% / +0.6% /
+ * −0.6%).
  */
-.site-footer__col ul,
-.site-footer__legal ul {
+.site-footer__col ul {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -114,12 +157,12 @@
   color: var(--bds-text-primary);
 }
 .site-footer__col a,
-.site-footer__legal a {
+.site-footer__credit {
   color: var(--bds-text-secondary);
   text-decoration: none;
 }
 .site-footer__col a:hover,
-.site-footer__legal a:hover {
+.site-footer__credit:hover {
   color: var(--bds-text-link);
   text-decoration: underline;
 }
@@ -148,15 +191,10 @@
   margin: 0;
   color: var(--bds-text-muted);
 }
-.site-footer__legal ul {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-}
 
-.site-footer__cta-link:focus-visible,
 .site-footer__col a:focus-visible,
-.site-footer__legal a:focus-visible,
+.site-footer__social a:focus-visible,
+.site-footer__credit:focus-visible,
 .site-footer__heading a:focus-visible {
   outline: 2px solid var(--bds-border-focus);
   outline-offset: 2px;

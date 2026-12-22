@@ -59,6 +59,35 @@ The export's footer predates the compliance work and is missing 9 links — the
 whole Legal column plus `Request Appointment` and `Contact Us`. Above the
 footer, live and export agree to **26px**.
 
+**The export's footer is not a spec (tncld#170).** The table above was taken at
+991, and its 1382 is live's inner `.footer` div, not the footer: live's
+`.nav_footer` is 1848 there. The export differs from live in structure, not
+just size — it has no Legal group, and it collapses to one column at 767 where
+live collapses at 991. The rebuild's footer was built to the export and ran
+−56% against live at 991. It is now measured against live, as the whole
+`.nav_footer` (`getBoundingClientRect().height`, 7 routes, identical on every
+route), and reproduces live's five groups and 991 collapse:
+
+| width | live | rebuild | Δ |
+|---|---|---|---|
+| 1440 | 572 | 583 | +1.9% |
+| 991 | 1848 | 1789 | −3.2% |
+| 767 | 1778 | 1789 | +0.6% |
+| 479 | 1799 | 1789 | −0.6% |
+
+Link inventory against live's `.nav_footer` (tncld#168, #170): the About group
+now carries live's `Request Appointment` and `Contact Us`, and the brand block
+carries live's four social icons (hrefs read from tncld.webflow.io). Three
+differences remain, none a defect:
+
+- **Legal is 5 links against live's 6.** The rebuild's `Notice of Privacy
+  Practices` is live's `HIPAA Notice of Privacy Practices`, and its
+  `Accessibility & Non-Discrimination Statement` is live's `Accessibility
+  Statement` plus `Notice of Nondiscrimination` as one page (Compliance
+  Profile, ADA Title III).
+- **The footer logo is not a link here** (decorative, `alt=""`); live's links home.
+- **Live's `Legal` heading links to `/services`** — a Webflow slip, not copied.
+
 > Do not read a raw live-vs-export page total as a fidelity signal. The footer
 > delta is a near-constant ~950px, which across routes of similar length looks
 > like a systematic 15–20% ratio and was briefly reported as one. Compare bands,
@@ -298,6 +327,21 @@ Every geometry claim in #95 came from `getComputedStyle` / `getBoundingClientRec
 against the rendered export, not from reading CSS or judging a screenshot. The
 multi-theme `tncld.webflow.css` defines `--font-family--body` five times; only
 the computed value tells you which one wins.
+
+**Before spending a session on a short band, ask whether the missing height is
+whitespace or content** — they have opposite fixes. `scripts/fidelity-rhythm.mjs`
+answers it on the same bands as `fidelity-shot.mjs` (tncld#107):
+
+```bash
+node scripts/fidelity-rhythm.mjs --route /about --width 1440 --rebuild-origin http://localhost:3100
+```
+
+It prints `short = ink Δ + white Δ` per band (every delta is orig − rebuild) and
+writes `rhythm.json` beside `report.json`, with the whitespace runs and the owning
+section's computed padding/row-gap on each side. Ink is text and replaced elements
+only; `--backgrounds` adds painted boxes and is the misleading mode, because a
+card's box counts its own padding. It refuses to run if the export server is not
+serving this checkout's file.
 
 What that caught on `/`:
 

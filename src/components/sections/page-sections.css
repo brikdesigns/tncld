@@ -91,10 +91,18 @@
   flex-direction: column;
   justify-content: center;
   min-height: 46.875rem; /* 750px at the original's 1440 reference width */
-  padding: 0 5rem;
+  /* `.container-lg`: 90% wide, capped at 1280px, centred (live x = 80 at 1440,
+     60 at 1200, 320 at 1920); full-bleed from 991 down, where the original
+     leaves the h1 flush at x = 0 (tncld#281). */
+  padding: 0 max(5%, calc((100% - 80rem) / 2));
 }
 .section-hero--interior .section-hero__title {
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  /* Fixed 57.5px, stepping to 45.5px at 991 and holding through 767 and 479 —
+     measured with getComputedStyle on live /about/tour-our-office and
+     /about/technology (tncld#281). Not a ramp. `align-self` left-aligns the
+     70% block; the section's `align-items: center` had centred it at x = 272. */
+  align-self: flex-start;
+  font-size: 3.59375rem;
   /* `.content-wrapper.narrow` — tncld#147. See the note above the split head.
      The original wraps ONLY the h1 here, not the rule or the lede: the wrapper
      holds a single child (`about.html`, measured 896px inside a 1280px
@@ -280,6 +288,10 @@
    max-width this replaces was the 1440 value of the same measure (874px) and so
    did not survive the flex basis growing to fill at 991 and below, where the
    copy measured 100% of its head. */
+/* The original's `.content-wrapper.narrow` is 70% of the `.inner-padding` box,
+   which carries the same 96px (20px below 991) inset as this head — so plain 70%
+   of the head's content box is right: 874 at x=96 at 1440, 666 at x=20 at 991
+   (measured on the export, tncld#147 AC4). */
 .section-split__copy {
   flex: 0 1 auto;
   width: 70%;
@@ -372,12 +384,10 @@
 }
 /* /services runs a 547x547 `img-frame-1-1` in a full-bleed row instead of the
    16:9 band, radius 12 — measured on the export (tncld#92). */
-/* `margin-left: auto` is a KNOWN DEVIATION, not the original: the export
-   centres the frame above 991 (x = 446.4 with 446.4 to spare at 1440, and
-   686.4/686.4 at 1920, on all six blocks) via `.img-wrapper`'s
-   `justify-content: center` (css/tncld.webflow.css:2879). Tracked as tncld#155
-   and left in place here because #141 is a height ticket and this is 447px of
-   purely horizontal displacement. */
+/* Centred above 991 — the export puts the frame at x = 446.4 with 446.4 to spare
+   at 1440, and 686.4/686.4 at 1920, on all six blocks, via `.img-wrapper`'s
+   `justify-content: center` (css/tncld.webflow.css:2879) (tncld#155). The 991
+   block below returns `margin-left` to 0. */
 /* The width is also the HEIGHT — `aspect-ratio: 1` — so the original's
    percentage steps at its breakpoints are what makes this page shrink as the
    viewport narrows, and holding 547px is the whole of tncld#141. Same defect
@@ -398,7 +408,7 @@
    +91px each at 1200. `min()` reproduces both halves in one declaration. */
 .section-split__image--square {
   width: min(38%, 34.1875rem);
-  margin: 0 0 0 auto;
+  margin: 0 auto;
   aspect-ratio: 1 / 1;
   border-radius: 0.75rem;
 }
@@ -434,7 +444,10 @@
   /* `auto` inline, not `0` — this is a centred `.content-wrapper.narrow`
      (tncld#147). */
   margin: 0 auto calc(var(--bds-space-400) + var(--bds-space-1200));
-  width: 70%;
+  /* 70% of the original's `.inner-padding` box — the 74rem grid less 16px a
+     side, 20px below 991 — not of the section's full content box: 806.4px at
+     1440 against the 862.4px that was (tncld#147, measured on live `/`). */
+  width: calc((min(100%, 74rem) - 2rem) * 0.7);
   color: var(--bds-text-primary);
   font-size: clamp(1.75rem, 2.5vw, 2.25rem);
   line-height: 1.25;
@@ -590,11 +603,17 @@
   font-size: 1rem;
   color: inherit;
 }
+/* The original fixes `.inner-padding-accordion` at `height: 566px` and holds it
+   at EVERY width (tncld#132) — the panel does not shrink with its content below
+   991, which is most of what made this section ~560px short there. A
+   min-height, not a height, so 200% text zoom grows the panel instead of
+   clipping it. */
 .section-tabs__panel {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.75rem;
+  min-height: 35.375rem;
   padding: var(--bds-space-2400) 0;
   background: var(--bds-surface-secondary);
   border-radius: var(--bds-border-radius-md);
@@ -615,16 +634,61 @@
   color: var(--bds-text-primary);
 }
 /* Below the original's 991 breakpoint the two columns cannot both hold their
-   measured width, so the tab column goes full-width above the panel. */
+   measured width, so the tab column goes full-width above the panel.
+
+   Every value here was read off the rendered export at 991 / 767 / 479 with
+   getComputedStyle (tncld#132) — none is scaled down from 1440. All three
+   widths compute identically except the panel image:
+     intro         a column: copy, then the button 40px below; h2 full width
+     tab button    full width x 180 (min-height HELD), 12px apart, content
+                   centred, 4px title-to-summary
+     tab -> panel  40px
+     panel         566 tall (see the base rule), padding 57.5px 0, 24px gap
+     panel image   square, 12% of the panel's width (20% at 479)
+   The original also renders whitespace the markup does not show: Webflow's
+   clearfix `::before`/`::after` on `.w-container` and `.w-tabs` are flex items
+   there, so each picks up its container's gap — 12px above the intro, 40px
+   above the tab strip, and 40 + 12px below the panel. The margins on the intro
+   and the layout reproduce those; section padding itself is the shared
+   `padding-block` further down this file (tncld#106). */
 @media (max-width: 61.9375rem) {
+  .section-tabs__intro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--bds-space-1000);
+    margin: var(--bds-space-300) 0 var(--bds-space-1300);
+  }
+  .section-tabs__intro-copy {
+    max-width: none;
+  }
+  .section-tabs__title {
+    margin-bottom: var(--bds-space-300);
+  }
   .section-tabs__layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--bds-space-1000);
+    margin-bottom: var(--bds-space-1300);
+  }
+  .section-tabs__tablist {
+    gap: var(--bds-space-300);
   }
   .section-tabs__tab {
-    min-height: 0;
+    justify-content: center;
+    gap: var(--bds-space-100);
   }
   .section-tabs__panel {
-    padding: var(--bds-space-1200) 1.5rem;
+    gap: var(--bds-space-600);
+    padding: var(--bds-space-1400) 0;
+  }
+  .section-tabs__panel-image {
+    width: 12%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+@media (max-width: 29.9375rem) {
+  .section-tabs__panel-image {
+    width: 20%;
   }
 }
 
@@ -633,8 +697,11 @@
   padding: calc(var(--bds-space-2400) + var(--bds-space-400)) 1.5rem;
 }
 /* A centred `.content-wrapper.narrow` (tncld#147). */
+/* 70% of the original's 1184px container, no padding — 828.8px at 1440 against
+   the 862.4px of the wider section box. Below 991 the container is narrower
+   than 74rem, so the percentage governs. */
 .section-testimonials__intro {
-  width: 70%;
+  width: min(70%, 51.8rem);
   margin: 0 auto var(--bds-space-1200);
   text-align: center;
 }
@@ -767,8 +834,15 @@
 /* Centered intro over a row of glyph-and-label methods, as the original sets
    it. Was a two-column flex with the methods rendered as bordered pills. */
 .section-payments {
-  padding: calc(var(--bds-space-2400) + var(--bds-space-400)) 1.5rem;
+  padding: calc(var(--bds-space-2400) + var(--bds-space-400)) 1rem;
   text-align: center;
+}
+/* The original's `.inner-padding` is 16px at 1440 and 20px at 991 and below; it
+   sets the 70% copy's box (tncld#147 AC4). */
+@media (max-width: 61.9375rem) {
+  .section-payments {
+    padding-inline: 1.25rem;
+  }
 }
 /* A centred `.content-wrapper.narrow` (tncld#147) — the 60rem cap it replaces
    was not a measure the original holds at any width. */
@@ -815,8 +889,15 @@
 
 /* ── CTA ─────────────────────────────────────── */
 .section-cta--center {
-  padding: calc(var(--bds-space-2400) + var(--bds-space-400)) 1.5rem;
+  padding: calc(var(--bds-space-2400) + var(--bds-space-400)) 1rem;
   text-align: center;
+}
+/* The original's `.inner-padding` is 16px at 1440 and 20px at 991 and below; it
+   sets the 70% copy's box (tncld#147 AC4). */
+@media (max-width: 61.9375rem) {
+  .section-cta--center {
+    padding-inline: 1.25rem;
+  }
 }
 /* A centred `.content-wrapper.narrow` (tncld#147). Only the `--center` variant:
    the original does NOT narrow-wrap the `--split` CTA (that one is a 400px blue
@@ -893,7 +974,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 62.5rem;
+  min-height: 56.25rem; /* 900px — live `section_cta` at 1440, 991, 767, 479 (tncld#281) */
   padding: 1rem 1.5rem;
   text-align: center;
 }
@@ -923,13 +1004,23 @@
    replaces was 806px — the original's measure at 1440 only, which is 70% of the
    1152px container it sits in there. Fixed, it read 57.9% at 1440 once the
    container widened and 91.7% at 991. */
+/* #147 AC2 audit, measured with getComputedStyle on live /patient-resources and
+   /about/why-laser-dentistry: the 70% is of the original's `.inner-padding.center`
+   (the grid's own 1184px box less 16px a side at 1440, 20px below 991), not of
+   the section's full content box — 806.4px there against 974.4px here. The
+   children carry the 70% so the intro can share the grid's 74rem box. */
 .section-cards__intro {
-  width: 70%;
+  max-width: 74rem;
   margin: 0 auto var(--bds-space-1200);
+  padding-inline: 1rem;
   text-align: center;
 }
+.section-cards__intro > * {
+  width: 70%;
+  margin-inline: auto;
+}
 .section-cards__title {
-  margin: 0 0 var(--bds-space-400);
+  margin: 0 auto var(--bds-space-400);
   color: var(--bds-text-primary);
   /* 36px — a step below the section ramp, as the original sets this one. */
   font-size: clamp(1.625rem, 2.5vw, 2.25rem);
@@ -937,7 +1028,7 @@
   font-weight: 700;
 }
 .section-cards__body {
-  margin: 0;
+  margin: 0 auto;
   color: var(--bds-text-secondary);
 }
 .section-cards__grid {
@@ -1013,6 +1104,50 @@
   line-height: 1.5;
 }
 
+/* ── Photo cards: portrait (doctors) and landscape (Related Pages), tncld#140 ──
+ * The original's `.section_videos`, measured with getComputedStyle against the
+ * rendered export at 1440. It differs from the icon and numeral grids above in
+ * five ways, so these rules are scoped to the two photo variants and leave the
+ * other routes' cards alone:
+ *  - `.container-lg.stacked` carries a Webflow clearfix (`::before` / `::after`)
+ *    that is a flex item, so it adds the 48px "huge" gap above the intro and
+ *    below the cards — 176px of section padding, against the 128px here.
+ *  - The intro heading is `text_heading-lg` (45.5px, 54.6px line box), not the
+ *    36px the icon variant uses.
+ *  - Cards gap 16px (copy and media), not 20px / 8px, and the card is
+ *    `justify-content: space-between` so the buttons sit on one line.
+ *  - The card title is `h4.subtitle`: 16px / 20px, bold, uppercase.
+ *  - The button is 64px (`.button-primary`), the same lift as #104. */
+.section-cards--portrait,
+.section-cards--landscape {
+  padding-block: calc(var(--bds-space-2400) + var(--bds-space-1200));
+}
+.section-cards--portrait .section-cards__title,
+.section-cards--landscape .section-cards__title {
+  font-size: var(--bds-font-size-1000);
+  line-height: 1.2;
+}
+.section-cards--portrait .section-cards__card,
+.section-cards--landscape .section-cards__card {
+  justify-content: space-between;
+  gap: var(--bds-space-400);
+}
+.section-cards--portrait .section-cards__copy,
+.section-cards--landscape .section-cards__copy {
+  gap: var(--bds-space-400);
+}
+.section-cards--portrait .section-cards__card-title,
+.section-cards--landscape .section-cards__card-title {
+  font-size: var(--bds-font-size-100);
+  line-height: 1.25;
+  font-weight: var(--bds-font-weight-bold);
+  text-transform: uppercase;
+}
+.section-cards--portrait .section-cards__card .bds-button,
+.section-cards--landscape .section-cards__card .bds-button {
+  height: var(--bds-size-1600);
+}
+
 /* ── Values (4-column-card-center, tncld#92) ──────────────────────────
  * 308x160 cards at a 16px gutter under a centred heading. The original puts a
  * Font Awesome glyph above each title with no accessible name; the rebuild
@@ -1072,11 +1207,17 @@
 
 /* ── Reviews embed (3-column-testimonial, tncld#92) ───────────────────── */
 .section-reviews-embed {
-  padding: var(--bds-space-2400) 1.5rem;
+  /* Live `section_4-col`: 128px of section padding plus 128px on the
+     `.layout_flex` grid around the heading and widget, 953px at 1440 against
+     the 740px this was (tncld#281). Steps to 57.5px + 57.5px at 991. */
+  padding: calc(var(--bds-space-2400) * 2) 1.5rem var(--bds-space-2400);
 }
 .section-reviews-embed__intro {
   max-width: 51.1875rem; /* 819px — the original's tight centred measure */
-  margin: 0 auto var(--bds-space-1200);
+  /* tncld#140: 128px between the heading block and the widget at 1440 — the
+     `.layout_flex.stacked` grid's own bottom padding — against the 48px this
+     was. The 991 block restores 48px, which is not re-measured. */
+  margin: 0 auto var(--bds-space-2400);
   text-align: center;
 }
 .section-reviews-embed__title {
@@ -1115,6 +1256,11 @@
  * a different card shape from the 40px-radius grids above, measured on the
  * export, not assumed to match them. */
 .section-principles {
+  /* tncld#140: the original's `.section_2-column` is `min-height: 100svh` with
+     its content centred, so the band is a viewport tall (900px in the 900px
+     window it was measured in) rather than the 752px its content makes. */
+  min-height: 100svh;
+  align-content: center;
   display: grid;
   /* Same correction as `.section-cards__grid`: the original's
      `.layout-2-column` is a flex row (css/tncld.webflow.css:3560) that becomes
@@ -1171,6 +1317,337 @@
   color: var(--bds-text-primary);
   font-size: 1rem;
   line-height: 1.5;
+}
+
+/* ── Street View (section-tour, tncld#137) ──────────────────────────────
+ * Measured on live /about/tour-our-office: a full-bleed 600px frame at every
+ * width. The section is 632px at 1440 and 624px at 991 and below — the
+ * `.card-tour` flex column's clearfix pseudo-elements take its 16px (12px)
+ * gap above and below the frame, which is real whitespace on live. */
+.section-street-view {
+  padding-block: var(--bds-space-400);
+}
+.section-street-view__frame {
+  position: relative;
+  height: 37.5rem; /* 600px */
+}
+.section-street-view__map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  /* Inert until the visitor asks for it, so a page scroll is never captured by
+     the map — live's `pointer-events: none` on the frame. */
+  pointer-events: none;
+}
+.section-street-view__map--active {
+  pointer-events: auto;
+}
+.section-street-view__activate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.section-street-view__activate:focus-visible {
+  /* Inset: the frame is full-bleed, so an outside ring would sit off-screen at
+     the viewport's edges. */
+  outline: var(--bds-border-width-200) solid var(--bds-border-focus);
+  outline-offset: calc(var(--bds-border-width-200) * -1);
+}
+/* Live's chip: 14px/1.2 medium white on 72% black, 8px 16px, radius 6, 16px
+   off the frame's foot. 72% black is live's own value; BDS's
+   --bds-background-overlay is 40%, too light to hold white 14px text over an
+   arbitrary street scene. */
+.section-street-view__hint {
+  margin-bottom: var(--bds-space-400);
+  padding: var(--bds-space-200) var(--bds-space-400);
+  border-radius: 0.375rem;
+  background: rgb(0 0 0 / 0.72);
+  color: var(--bds-text-on-color-dark);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  font-weight: var(--bds-font-weight-medium);
+}
+
+/* ── Gallery (section-gallery, tncld#137) ───────────────────────────────
+ * Measured on live /about/tour-our-office at 1440: 40px above, then a 1280px
+ * container padded 16px holding the centred heading; 48px on, a second 16px-
+ * padded container of three rows of three 405x270 (3:2) photos at a 16px gap,
+ * radius 12. The section pads its foot 128px and the `.layout_1-col` inside it
+ * pads another 128px — the same double padding `.section_4-col` carries (see
+ * .section-values) — so 256px sits below the last row. */
+.section-gallery {
+  max-width: 80rem; /* 1280px */
+  margin: 0 auto;
+  padding: var(--bds-space-1000) 0 calc(var(--bds-space-2400) * 2);
+}
+/* `.content-wrapper.center` centres the heading's box, not its text: at 479
+   the heading wraps inside a full-width box and its lines sit flush left. */
+.section-gallery__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--bds-space-400);
+  margin-bottom: var(--bds-space-1200);
+}
+.section-gallery__title {
+  margin: 0;
+  color: var(--bds-text-primary);
+  font-size: var(--bds-font-size-1000);
+  line-height: 1.2;
+  font-weight: 700;
+}
+.section-gallery__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-space-400);
+  padding: var(--bds-space-400);
+}
+.section-gallery__row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--bds-space-400);
+}
+.section-gallery__frame {
+  position: relative;
+  flex: 1 1 0;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+/* ── Media split (section_2-column, tncld#137) ───────────────────────────
+ * Measured on live /about/training-center. At 1440 the section is 1312 tall:
+ * 128px above and below a 704 x 1056 (2:3) photo that runs flush to the
+ * viewport edge, with the copy vertically centred in the other half. Each half
+ * is 720 wide; the copy holds 16px padding and the photo keeps 16px on its
+ * inner side only. Title -> body is 24px. At 991 and below the halves stack in
+ * source order, the photo full width at 2:3, a 40px grid gap, 20px copy
+ * padding on every side, 57.5px above and below (--bds-space-1400 is the
+ * nearest step) and a 20px title gap. Body copy is 18/27 on the first split and 16/24 on the
+ * second; live breaks its paragraphs with `<br><br>`, one blank line. */
+.section-media-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding-block: var(--bds-space-2400);
+}
+.section-media-split__media {
+  position: relative;
+  aspect-ratio: 2 / 3;
+}
+.section-media-split--media-right .section-media-split__media {
+  margin-inline-start: var(--bds-space-400);
+}
+.section-media-split--media-left .section-media-split__media {
+  margin-inline-end: var(--bds-space-400);
+}
+.section-media-split__copy {
+  padding: var(--bds-space-400);
+}
+.section-media-split__title {
+  margin: 0 0 var(--bds-space-600);
+  color: var(--bds-text-primary);
+  font-size: var(--bds-font-size-1000);
+  line-height: 1.2;
+  font-weight: 700;
+}
+.section-media-split__body {
+  line-height: 1.5;
+}
+.section-media-split__body--lg {
+  font-size: var(--bds-font-size-200);
+}
+.section-media-split__body--md {
+  font-size: var(--bds-font-size-100);
+}
+.section-media-split__body p {
+  margin: 0;
+}
+.section-media-split__body p + p {
+  margin-top: 1.5em; /* one blank line — live's `<br><br>` */
+}
+@media (max-width: 61.9375rem) {
+  .section-media-split {
+    grid-template-columns: 1fr;
+    row-gap: var(--bds-space-1000);
+    padding-block: var(--bds-space-1400);
+  }
+  .section-media-split--media-right .section-media-split__media,
+  .section-media-split--media-left .section-media-split__media {
+    margin-inline: 0;
+  }
+  .section-media-split__copy {
+    padding: var(--bds-space-500);
+  }
+  .section-media-split__title {
+    margin-bottom: var(--bds-space-500);
+  }
+}
+
+/* ── Rental inquiry (section_rental-form, tncld#137) ─────────────────────
+ * Measured on live /about/training-center at 1440: the band is the office
+ * photo (cover) over #181818, padded 40 / 128 / 128. On it sits a #181818
+ * card, radius 40, padded 48 / 32 / 32, holding a black 544-wide form panel
+ * (radius 40, 20px padding, 20px between rows) and, 16px to its right, the
+ * contact list (16px padding, 16px between rows). Each row is a 64px black
+ * icon tile (radius 12, 16px padding, 32px glyph) beside a 20/25 semibold label
+ * and 16/24 muted value. At 991 the band pads 40 / 57.5 / 110 and the card
+ * 32 / 24 / 24, and the list drops below the form (its first tile 75px under
+ * the form's foot) with 56px tiles, 12px padding and 12px gaps. At 767 the band
+ * pads 90 / 57.5 / 80, the submit button goes full width and the list rows
+ * spread to a 128px pitch. Off-scale values take the nearest BDS step: 57.5 ->
+ * 56, 110 -> 112, 90 -> 88.
+ * Live's reCAPTCHA (78px + one 20px gap) is not reproduced: this form composes
+ * a mailto and posts nowhere, so there is nothing for a captcha to guard.
+ *
+ * Live's inputs are 60px and its button 52px; BDS tops out at 48px for a field
+ * and has no 52px button, so both heights come up on canonical size tokens here,
+ * scoped to this band (the same consumer-level fix as the CTA button below).
+ * That lands live's 104px field pitch exactly. The fields keep BDS's input
+ * border: live's is the fill colour, which leaves a #181818 field on a black
+ * panel with no visible edge (WCAG 1.4.11 wants 3:1 for a field boundary). */
+.section-inquiry {
+  position: relative;
+  isolation: isolate;
+  padding: var(--bds-space-1000) var(--bds-space-2400) var(--bds-space-2400);
+  background: var(--bds-surface-secondary);
+}
+.section-inquiry__backdrop {
+  z-index: -1;
+  /* Live's `background-position: 0 0` — the photo is anchored top-left, so a
+     tall band crops its right side rather than both. */
+  object-position: 0 0;
+}
+.section-inquiry__card {
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  column-gap: var(--bds-space-400);
+  align-items: start;
+  padding: var(--bds-space-1200) var(--bds-space-800) var(--bds-space-800);
+  border-radius: 2.5rem;
+  background: var(--bds-surface-secondary);
+}
+.section-inquiry__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-space-500);
+  padding: var(--bds-space-500);
+  border-radius: 2.5rem;
+  background: var(--bds-surface-primary);
+}
+.section-inquiry__title {
+  margin: 0 0 var(--bds-space-200);
+  color: var(--bds-text-primary);
+  font-size: var(--bds-font-size-400);
+  line-height: 1.25;
+  font-weight: 700;
+}
+.section-inquiry__lede {
+  margin: 0;
+  color: var(--bds-text-muted);
+  font-size: var(--bds-font-size-100);
+  line-height: 1.5;
+}
+.section-inquiry .bds-text-input-field {
+  height: var(--bds-size-1500);
+}
+.section-inquiry__form .bds-button {
+  height: var(--bds-size-1300);
+  padding-inline: var(--bds-space-600); /* live: 16px 24px */
+}
+.section-inquiry__notice {
+  margin: 0;
+  color: var(--bds-text-secondary);
+}
+.section-inquiry__contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-space-400);
+  margin: 0;
+  padding: var(--bds-space-400);
+  list-style: none;
+}
+.section-inquiry__item {
+  display: flex;
+  gap: var(--bds-space-400);
+  align-items: flex-start;
+}
+.section-inquiry__icon {
+  display: flex;
+  flex: none;
+  padding: var(--bds-space-400);
+  border-radius: 0.75rem;
+  background: var(--bds-surface-primary);
+  color: var(--bds-text-primary);
+}
+.section-inquiry__icon svg {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  fill: currentColor;
+}
+.section-inquiry__item-label {
+  margin: 0 0 var(--bds-space-200);
+  color: var(--bds-text-primary);
+  font-size: var(--bds-font-size-300);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.section-inquiry__item-line {
+  margin: 0;
+  color: var(--bds-text-muted);
+  font-size: var(--bds-font-size-100);
+  line-height: 1.5;
+}
+.section-inquiry__item-line a {
+  color: inherit;
+}
+.section-inquiry__item-line a:focus-visible {
+  outline: var(--bds-border-width-200) solid var(--bds-border-focus);
+  outline-offset: var(--bds-border-width-200);
+}
+@media (max-width: 61.9375rem) {
+  .section-inquiry {
+    padding-inline: var(--bds-space-1400);
+    padding-bottom: var(--bds-space-2300);
+  }
+  .section-inquiry__card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--bds-space-1400);
+    padding: var(--bds-space-800) var(--bds-space-600) var(--bds-space-600);
+  }
+  .section-inquiry__contact {
+    gap: var(--bds-space-300);
+    padding: var(--bds-space-500);
+  }
+  .section-inquiry__item {
+    gap: var(--bds-space-300);
+  }
+  .section-inquiry__icon {
+    padding: var(--bds-space-300);
+  }
+}
+@media (max-width: 47.9375rem) {
+  .section-inquiry {
+    padding-top: var(--bds-space-2000);
+    padding-bottom: var(--bds-space-1800);
+  }
+  .section-inquiry__contact {
+    gap: var(--bds-space-1700);
+  }
+  .section-inquiry__form .bds-button {
+    width: 100%;
+  }
 }
 
 /* ── Biography dialog (tncld#92) ─────────────────────────────────────────
@@ -1231,6 +1708,17 @@
   height: var(--bds-size-1600);
 }
 
+/* A long label wraps inside the button instead of pushing the page sideways
+   (tncld#139). `.bds-button` is `white-space: nowrap` and the split actions
+   hold `flex: 1 0 100%` below 767, so "How Technology Improves Your Visit" kept
+   its 404px at a 320px box and `/` scrolled 64px sideways at 360. Both rules
+   bind only when the label would overflow, so no wider band moves. */
+.section-split__actions .bds-button,
+.section-cta__copy .bds-button {
+  max-width: 100%;
+  white-space: normal;
+}
+
 /* ── Responsive section rhythm (tncld#106) ────────────────
  * The 1440 values above are tncld#102's and are not touched here. Below the
  * original's 991 breakpoint it steps its own section padding down, and the
@@ -1270,6 +1758,21 @@
  * cannot express it and there are two breakpoints here rather than one.
  */
 @media (max-width: 61.9375rem) {
+  /* tncld#281, measured on live /about/tour-our-office and /about/technology.
+     Interior hero: h1 45.5px, container full-bleed. Reviews band: 57.5px
+     section + 57.5px grid = 115px, and at 479 the section's own top is 0. */
+  .section-hero--interior {
+    padding-inline: 0;
+  }
+  .section-hero--interior .section-hero__title {
+    font-size: 2.84375rem;
+  }
+  .section-reviews-embed {
+    padding-block: 7.1875rem;
+  }
+  .section-reviews-embed__intro {
+    margin-bottom: var(--bds-space-1200);
+  }
   /* The second half of the section-title ramp (tncld#146) — see the note at the
      head of this file. The original re-points `.text_heading-lg` at
      `--font-size--800` (36px) here and holds it flat through 767 and 479, so
@@ -1283,8 +1786,36 @@
   .section-cta__title,
   .section-values__title,
   .section-reviews-embed__title,
-  .section-principles__title {
+  .section-principles__title,
+  .section-gallery__title,
+  .section-media-split__title {
     font-size: var(--bds-font-size-800);
+  }
+  /* tncld#137, measured on live /about/tour-our-office at 991 and 479. The
+     tour frame's clearfix gap steps 16 -> 12. The gallery's paddings step
+     16 -> 20 and its heading gap 48 -> 40; its rows stack to one column, 20px
+     between photos in a row and 12px between rows. The foot is 57.5px twice
+     (section + `.layout_1-col`) — 112px on --bds-space-1400 against 115. */
+  .section-street-view {
+    padding-block: var(--bds-space-300);
+  }
+  .section-gallery {
+    padding-bottom: calc(var(--bds-space-1400) * 2);
+  }
+  .section-gallery__intro {
+    padding: var(--bds-space-500);
+    margin-bottom: var(--bds-space-1000);
+  }
+  .section-gallery__rows {
+    gap: var(--bds-space-300);
+    padding: var(--bds-space-500);
+  }
+  .section-gallery__row {
+    flex-direction: column;
+    gap: var(--bds-space-500);
+  }
+  .section-gallery__frame {
+    flex: none;
   }
   .section-reviews,
   .section-steps,
@@ -1363,6 +1894,35 @@
      is the canonical token nearest 57.5; there is no 57.5px step. */
   .section-cards {
     padding-inline: var(--bds-space-1400);
+  }
+  /* The original's `.inner-padding.center` steps 16 -> 20px here (#147). */
+  .section-cards__intro {
+    padding-inline: var(--bds-space-500);
+  }
+  /* tncld#140, measured on the export at 991 / 767 / 479: the photo cards'
+     section padding steps to 57.5px and the clearfix gap to 12px (heading
+     offset 70px against 128px), the heading holds 36px, the card's inner gap
+     is 12px (the grid gutter stays 16px), and the Related Pages button drops to 56px while the doctor cards'
+     stays 64px. */
+  .section-cards--portrait,
+  .section-cards--landscape {
+    padding-block: calc(var(--bds-space-1400) + var(--bds-space-300));
+  }
+  .section-cards--portrait .section-cards__title,
+  .section-cards--landscape .section-cards__title {
+    font-size: var(--bds-font-size-800);
+  }
+  .section-cards--portrait .section-cards__card,
+  .section-cards--landscape .section-cards__card,
+  .section-cards--portrait .section-cards__copy,
+  .section-cards--landscape .section-cards__copy {
+    gap: var(--bds-space-300);
+  }
+  .section-cards--landscape .section-cards__card .bds-button {
+    height: var(--bds-size-1400);
+  }
+  .section-steps__title {
+    width: calc((min(100%, 74rem) - 2.5rem) * 0.7);
   }
   /* 400px is the *three-across* card height measured at 1440; it is not a
      property of the card. Once the grid stacks, the original's cards are
@@ -1484,6 +2044,16 @@
    breakpoint, i.e. it grows again below 767 rather than shrinking monotonically
    (css/tncld.webflow.css:6729). */
 @media (max-width: 29.9375rem) {
+  /* tncld#147: live's cards band has no inline padding at 479 — card and
+     section both measure 0 / 479 on /patient-resources, against 56 / 367 here —
+     so the intro's 70% is of 439px (479 less its 20px a side), not 367. */
+  .section-cards {
+    padding-inline: 0;
+  }
+  /* tncld#281: live `section_4-col` has no top padding of its own at 479. */
+  .section-reviews-embed {
+    padding-top: 3.59375rem;
+  }
   .section-steps__icon {
     width: 20%;
   }

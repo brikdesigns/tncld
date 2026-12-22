@@ -49,7 +49,13 @@ TNCLD is a dental practice in Franklin, TN. Regulatory regimes that apply:
 
 **Accessibility target:** WCAG 2.1 Level AA (the standard DOJ applies under Title III), no AAA bump, gated at the `staging` → `main` promotion (ADR-057); Compliance Profile `covered` in [`tests/a11y/baseline.json`](tests/a11y/baseline.json).
 
-**Accessibility gate:** the shared Brik site a11y gate (`bds-site-a11y`, brik-llm#5076) audits every route in `tests/a11y/public-routes.spec.ts` against the deploy-preview on the `staging` → `main` promotion PR (`.github/workflows/a11y.yml`, required check `axe`). `scripts/assert-a11y-routes.mjs` fails when a page under `src/app/` (or a slug of a dynamic route) is missing from that list — add the route when you add the page. Run locally: `npm run test:a11y` (builds, serves on :3100). `tests/a11y/baseline.json` is empty and stays empty; WCAG 1.4.3 contrast cannot be baselined on this site (ADR-032).
+**Accessibility gate:**
+
+- The shared Brik site a11y gate (`bds-site-a11y`, [brik-llm#5076](https://github.com/brikdesigns/brik-llm/issues/5076)) audits every route in `tests/a11y/public-routes.spec.ts` against the promotion PR's deploy-preview.
+- It runs on the `staging` → `main` promotion PR (`.github/workflows/a11y.yml`, required check `axe`).
+- ALWAYS add a route to that list when you add its page: `scripts/assert-a11y-routes.mjs` fails on a page under `src/app/` (or a dynamic-route slug) missing from it.
+- Run locally: `npm run test:a11y` (builds, serves on :3100).
+- KEEP `tests/a11y/baseline.json` empty; WCAG 1.4.3 contrast cannot be baselined on this site (ADR-032).
 
 **Canonical accessibility + compliance standard:** [`@brikdesigns/bds/content-system/compliance/healthcare-ada.md`](https://design.brikdesigns.com/docs/content-system/compliance/Healthcare-ADA) — every content or design change to this site must honor it (promotion history → [`claude-md-history.md`](.claude/references/claude-md-history.md) § Healthcare-ADA standard). Companion: [`brik-llm/websites/shared/CLIENT-ACCESSIBILITY-STANDARDS.md`](https://github.com/brikdesigns/brik-llm/blob/main/websites/shared/CLIENT-ACCESSIBILITY-STANDARDS.md) — universal Brik a11y baseline.
 
@@ -69,7 +75,7 @@ Legal page drafts for TNCLD live in [markdown/legal-drafts/](markdown/legal-draf
 |------|-------|
 | **Client** | Tennessee Center for Laser Dentistry (TNCLD) |
 | **Stack** | Webflow (legacy — see cross-repo CLAUDE.md § "Stack by surface") |
-| **Webflow Site ID** | `694f1891a016a6340049f761` (public Webflow site ref, not a secret) |
+| **Webflow site ID** | `npm run client -- tennessee-centers-for-laser-dentistry` in `brik-client-portal` (ADR-058) — never copy it here |
 | **Notion content DB** | `1f797d34ed288002a614e70707e88ba4` — "TNCLD Website" (public Notion DB ref, not a secret) |
 
 ## Security — read the canonical 5 before any credential work
@@ -95,13 +101,22 @@ Legal page drafts for TNCLD live in [markdown/legal-drafts/](markdown/legal-draf
 - **Read the site, pages and DOM** → the site token above (§ Security), via `op_operator_run`.
 - **Read or write custom code** (site or page head/footer, registered scripts) → the **Webflow MCP** (OAuth): `claude mcp add --transport http webflow https://mcp.webflow.com/mcp`, then authorize in the browser as a site owner/admin. Call `webflow_guide_tool` once per session first. Verified 2026-11-04: `data_scripts_tool` `get_site_freeform_code` and `get_page_freeform_code` read TNCLD. The old `mcp-remote …/sse` entry fails to connect — replace it. Writing and publishing through the MCP are untested.
 
-Any custom-code change is a prod write on a live client site: confirm in chat before writing or publishing. This replaces "PREFER direct API over MCP", which only held for what a site token can do. Worked example: the Read Bio modal scroll fix (TSK-970) is a `<style>` block in the `meet-the-doctors` page's footer custom code — the same block pasted without `<style>` tags renders as page text and does nothing. → rag:tncld-webflow-api-access
+Any custom-code change is a prod write on a live client site: confirm in chat before writing or publishing.
+
+USE the MCP, not the site token, for custom code: the token cannot reach custom-code endpoints. → rag:tncld-webflow-api-access
+
+KEEP CSS in custom code inside `<style>` tags; pasted without them it renders as page text (TSK-970, `meet-the-doctors` footer).
 
 ---
 
 ## Custom Code Deployment (jsDelivr, SHA-pinned)
 
-**The URLs are pinned to a commit — pushing to `main` does NOT reach the live site.** `header.css`/`footer.js` are served via jsDelivr. NEVER paste code bodies into Webflow; paste only the two `<link>`/`<script>` tags. Bump the SHA after every change or nothing ships (`scripts/verify-live-assets.sh` now fails the build if the pin is stale). This surface is retired **with** the DNS cutover (#44), not before. → rag:tncld-jsdelivr-custom-code-deployment
+**The URLs are pinned to a commit — pushing to `main` does NOT reach the live site.** → rag:tncld-jsdelivr-custom-code-deployment
+
+- `header.css`/`footer.js` are served via jsDelivr.
+- NEVER paste code bodies into Webflow; paste only the two `<link>`/`<script>` tags.
+- Bump the SHA after every change or nothing ships; `scripts/verify-live-assets.sh` fails the build on a stale pin.
+- KEEP this surface until the DNS cutover ([#44](https://github.com/brikdesigns/tncld/issues/44)) retires it, not before.
 
 ---
 

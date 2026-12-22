@@ -1,11 +1,13 @@
-import type { ComponentProps } from 'react';
+import { Fragment, type ComponentProps } from 'react';
 import Image from 'next/image';
 import { Button } from '@brikdesigns/bds';
 import type {
   CardsSection,
   CtaSection,
+  GallerySection,
   HeroSection,
   HomeSection,
+  MediaSplitSection,
   PaymentsSection,
   PrinciplesSection,
   ReviewsEmbedSection,
@@ -18,9 +20,11 @@ import type {
 } from '@/lib/content';
 import { BioCard } from './BioCard';
 import { HeroVideo } from './HeroVideo';
+import { Inquiry } from './Inquiry';
 import { Reveal } from './Reveal';
 import { ReviewsWidget } from './ReviewsWidget';
 import { StoryVideo } from './StoryVideo';
+import { StreetView } from './StreetView';
 import { TreatmentTabs } from './TreatmentTabs';
 import './page-sections.css';
 
@@ -129,6 +133,14 @@ function renderSection({ section, index }: SectionEntry, images: Record<string, 
       return <ReviewsEmbed key={key} section={section} />;
     case 'principles':
       return <Principles key={key} section={section} />;
+    case 'streetView':
+      return <StreetView key={key} section={section} />;
+    case 'gallery':
+      return <Gallery key={key} section={section} images={images} />;
+    case 'mediaSplit':
+      return <MediaSplit key={key} section={section} images={images} />;
+    case 'inquiry':
+      return <Inquiry key={key} section={section} images={images} />;
     case 'cta':
       return <Cta key={key} section={section} images={images} />;
   }
@@ -385,7 +397,13 @@ function Cards({
     <section className={`section-cards section-cards--${variant}`} aria-labelledby={headingId}>
       <div className="section-cards__intro">
         <h2 id={headingId} className="section-cards__title">
-          {section.title}
+          {/* A `\n` in the title is the original's `<br>` (tncld#140). */}
+          {section.title.split('\n').map((line, i) => (
+            <Fragment key={line}>
+              {i > 0 ? <br /> : null}
+              {line}
+            </Fragment>
+          ))}
         </h2>
         {section.body ? <p className="section-cards__body">{section.body}</p> : null}
       </div>
@@ -524,6 +542,103 @@ function Principles({ section }: { section: PrinciplesSection }) {
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+/** Photos per `.img-wrapper` row in the original's `section-gallery`. */
+const GALLERY_ROW = 3;
+
+/**
+ * Office photo grid (tncld#137) — /about/tour-our-office's `section-gallery`.
+ * Rows of three, as the original holds them: below 991 the gap inside a row
+ * (20px) and the gap between rows (12px) differ, which one flat grid cannot
+ * express. Unlike the bands' photography these carry live's own alt text — the
+ * gallery is the page's content, not decoration.
+ */
+/**
+ * Copy beside a half-bleed portrait photo (tncld#137) — `section_2-column` with
+ * `img-frame-portrait no-border`. Source order follows `mediaSide`, because
+ * below 991 the two halves stack in that order on the original.
+ */
+function MediaSplit({
+  section,
+  images,
+}: {
+  section: MediaSplitSection;
+  images: Record<string, string>;
+}) {
+  const headingId = `media-split-${slugify(section.title)}`;
+  const media = (
+    <div className="section-media-split__media">
+      <Image
+        src={images[section.image]}
+        alt={section.imageAlt}
+        fill
+        sizes="(max-width: 61.9375rem) 100vw, 50vw"
+        style={{ objectFit: 'cover' }}
+      />
+    </div>
+  );
+  return (
+    <section
+      className={`section-media-split section-media-split--media-${section.mediaSide}`}
+      aria-labelledby={headingId}
+    >
+      {section.mediaSide === 'left' ? media : null}
+      <div className="section-media-split__copy">
+        <h2 id={headingId} className="section-media-split__title">
+          {section.title}
+        </h2>
+        <div
+          className={`section-media-split__body section-media-split__body--${section.bodySize}`}
+        >
+          {section.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      </div>
+      {section.mediaSide === 'right' ? media : null}
+    </section>
+  );
+}
+
+function Gallery({
+  section,
+  images,
+}: {
+  section: GallerySection;
+  images: Record<string, string>;
+}) {
+  const headingId = `gallery-${slugify(section.title)}`;
+  const rows: GallerySection['items'][] = [];
+  for (let i = 0; i < section.items.length; i += GALLERY_ROW) {
+    rows.push(section.items.slice(i, i + GALLERY_ROW));
+  }
+  return (
+    <section className="section-gallery" aria-labelledby={headingId}>
+      <div className="section-gallery__intro">
+        <h2 id={headingId} className="section-gallery__title">
+          {section.title}
+        </h2>
+      </div>
+      <div className="section-gallery__rows">
+        {rows.map((row, r) => (
+          <ul key={r} className="section-gallery__row">
+            {row.map((item, i) => (
+              <li key={`${item.image}-${i}`} className="section-gallery__frame">
+                <Image
+                  src={images[item.image]}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 61.9375rem) 100vw, 26rem"
+                  style={{ objectFit: 'cover' }}
+                />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
     </section>
   );
 }

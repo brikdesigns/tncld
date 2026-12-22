@@ -300,6 +300,131 @@ export interface CtaSection {
 }
 
 /**
+ * Full-bleed Google Street View of the office — /about/tour-our-office's
+ * `section-tour` (tncld#137). The live embed is 600px tall at every width with
+ * `pointer-events: none` on the frame and a full-cover button over it, so a
+ * page scroll never gets captured by the map; the button hands the frame its
+ * pointer events back and removes itself.
+ */
+export interface StreetViewSection {
+  type: 'streetView';
+  /** The iframe's accessible name — live sets it as the frame `title`. */
+  title: string;
+  /** The Google Maps embed URL, read from the live page. */
+  src: string;
+  /**
+   * The overlay button's accessible name, which says what activating does. It
+   * must begin with `hint`, the button's visible text (WCAG 2.5.3 Label in Name).
+   */
+  activateLabel: string;
+  /** The visible hint chip on the overlay. */
+  hint: string;
+}
+
+/** One photo in a `gallery`. `image` is a key into the page's `images` map. */
+export interface GalleryItem {
+  image: string;
+  /** Live's own alt text — these photos carry information, unlike the bands'. */
+  alt: string;
+}
+
+/**
+ * Photo grid under a centred heading — /about/tour-our-office's
+ * `section-gallery` (tncld#137). The original holds the photos in rows of three
+ * (`.img-wrapper`), not in one grid, and that matters below 991: the gap
+ * between photos in a row (20px) differs from the gap between rows (12px).
+ */
+export interface GallerySection {
+  type: 'gallery';
+  title: string;
+  items: GalleryItem[];
+}
+
+/**
+ * Copy beside a half-bleed portrait photo — the original's `section_2-column`
+ * with `container-full` and `img-frame-portrait no-border`
+ * (/about/training-center, tncld#137). Unlike `split`, the image sits BESIDE
+ * the copy: at 1440 each half is 704 wide, the photo 704x1056 and flush to the
+ * viewport edge. Below 991 the halves stack in source order, so `mediaSide`
+ * also decides whether the photo comes before or after the copy.
+ */
+export interface MediaSplitSection {
+  type: 'mediaSplit';
+  title: string;
+  /** The original separates these with `<br><br>` inside one paragraph. */
+  paragraphs: string[];
+  /** Key into the page's `images` map. */
+  image: string;
+  /** Live's own alt text. */
+  imageAlt: string;
+  mediaSide: 'left' | 'right';
+  /** `text_body-lg` (18px) or `text_body-md` (16px) — live uses both. */
+  bodySize: 'lg' | 'md';
+}
+
+/**
+ * A field of a mailto form. NO-PHI: read the FormPage.tsx header (tncld#45)
+ * before adding one — a route must never collect clinical details.
+ */
+export type FormField =
+  | {
+      kind: 'text' | 'email' | 'tel' | 'date';
+      name: string;
+      label: string;
+      required?: boolean;
+      autoComplete?: string;
+      placeholder?: string;
+    }
+  | {
+      kind: 'textarea';
+      name: string;
+      label: string;
+      required?: boolean;
+      rows?: number;
+      placeholder?: string;
+    }
+  | {
+      kind: 'select';
+      name: string;
+      label: string;
+      required?: boolean;
+      placeholder?: string;
+      options: { label: string; value: string }[];
+    };
+
+/** One row of the inquiry card's contact list. */
+export interface InquiryContactItem {
+  icon: 'email' | 'phone' | 'fax' | 'address';
+  label: string;
+  /** One entry per line; the address runs to three. */
+  lines: string[];
+  /** Makes the first line a link — `mailto:` or `tel:`. */
+  href?: string;
+}
+
+/**
+ * Inquiry form over a full-bleed photo — /about/training-center's
+ * `section_rental-form` (tncld#137). A dark card holds the form beside the
+ * practice's contact list. Submission is the FormPage mailto pattern: the
+ * visitor's own mail client sends it to `email`, nothing touches Brik.
+ */
+export interface InquirySection {
+  type: 'inquiry';
+  /** Key into the page's `images` map — the band's background photo. */
+  image: string;
+  title: string;
+  lede: string;
+  /** Accessible name for the <form>. */
+  formLabel: string;
+  fields: FormField[];
+  submitLabel: string;
+  /** The mailto target. */
+  email: string;
+  emailSubject: string;
+  contact: InquiryContactItem[];
+}
+
+/**
  * Scroll-reveal membership (tncld#96). The original wraps several of its
  * content blocks in one revealed container each, so the reveal unit is a *run*
  * of rebuild sections, not a single section — e.g. the New Patients split and
@@ -327,6 +452,10 @@ export type HomeSection = (
   | ValuesSection
   | ReviewsEmbedSection
   | PrinciplesSection
+  | StreetViewSection
+  | GallerySection
+  | MediaSplitSection
+  | InquirySection
   | CtaSection
 ) &
   SectionMotion;
@@ -401,6 +530,12 @@ export interface FooterLink {
   href: string;
 }
 
+export interface FooterSocial {
+  label: string;
+  href: string;
+  icon: string;
+}
+
 export interface FooterGroup {
   title: string;
   /** The group heading's own destination — the original links every one. */
@@ -422,6 +557,7 @@ export interface FooterHours {
 export interface FooterContent {
   blurb: string;
   groups: FooterGroup[];
+  social: FooterSocial[];
   hours: FooterHours;
 }
 
