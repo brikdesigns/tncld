@@ -51,7 +51,7 @@ const FIELDS: FormField[] = [
 export default function RequestAppointmentPage() {
   return (
     <FormPage
-      title="Request an appointment"
+      title="Request Appointment"
       lede="Leave your name and number and the best time to reach you. We'll call to schedule your visit."
       formLabel="Appointment request form"
       fields={FIELDS}
