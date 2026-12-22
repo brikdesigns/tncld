@@ -16,6 +16,23 @@
 .form-page__title {
   margin: 0 0 1rem;
   color: var(--bds-text-primary);
+  /* Fixed 57.5px, 45.5px from 991 down, line-height 100% — the original's
+     `.text_display-sm` inside `.content-wrapper.narrow`, measured on
+     contact.html and request-appointment.html (tncld#295). Same values as
+     `.section-hero--interior .section-hero__title` in page-sections.css. */
+  font-size: 3.59375rem;
+  font-weight: 700;
+  line-height: 1;
+  /* The wrapper is 70% of the viewport, capped at 896px (56rem), and shrinks
+     to the text when it fits: `Request Appointment` measures 611px against
+     `Have a question for us? Go for it.` filling the 896px wrapper. */
+  width: fit-content;
+  max-width: min(56rem, 70vw);
+}
+@media (max-width: 61.9375rem) {
+  .form-page__title {
+    font-size: 2.84375rem;
+  }
 }
 .form-page__lede {
   margin: 0;

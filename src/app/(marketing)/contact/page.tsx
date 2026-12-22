@@ -38,7 +38,7 @@ const FIELDS: FormField[] = [
 export default function ContactPage() {
   return (
     <FormPage
-      title="Contact us"
+      title="Have a question for us? Go for it."
       lede="Have a question about laser dentistry? Leave your name and number and our team will call you back."
       formLabel="Contact form"
       fields={FIELDS}
