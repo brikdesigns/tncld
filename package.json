@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "check:content": "node scripts/check-content.mjs",
     "check:bds-binding": "node scripts/check-bds-binding.mjs",
-    "test": "npm run check:content && npm run check:bds-binding && npm run test:frame-title && npm run test:widget-width && npm run test:pair-headings && npm run test:fidelity-rhythm",
+    "test": "npm run check:content && npm run check:bds-binding && npm run test:frame-title && npm run test:widget-width && npm run test:pair-headings && npm run test:fidelity-rhythm && npm run test:portal-cms-map",
     "test:frame-title": "node scripts/test-frame-title.js",
     "test:a11y": "playwright test",
     "test:a11y-routes": "node scripts/assert-a11y-routes.mjs",
@@ -22,7 +22,9 @@
     "deploy:cdn": "bash deploy.sh",
     "prepare": "husky",
     "test:pair-headings": "node scripts/test-pair-headings.mjs",
-    "test:fidelity-rhythm": "node scripts/test-fidelity-rhythm.mjs"
+    "test:fidelity-rhythm": "node scripts/test-fidelity-rhythm.mjs",
+    "test:portal-cms-map": "node scripts/test-portal-cms-map.mjs",
+    "build:portal-seed": "node scripts/build-portal-seed.mjs"
   },
   "dependencies": {
     "@brikdesigns/bds": "0.285.1",
