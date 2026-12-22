@@ -212,11 +212,13 @@
             },
             {
               "label": "CareCredit",
-              "icon": "/images/care-credit-logo.svg"
+              "icon": "/images/care-credit-logo.svg",
+              "logo": true
             },
             {
               "label": "Membership Plan",
-              "icon": "/images/cherry-logo.svg"
+              "icon": "/images/cherry-logo.svg",
+              "logo": true
             },
             {
               "label": "Apple Pay",

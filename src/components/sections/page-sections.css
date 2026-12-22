@@ -859,15 +859,19 @@
   color: var(--bds-text-secondary);
   max-width: 68ch;
 }
+/* Two rows of three, as the original's two `.layout-3-col` grids set them
+   (tncld#305). Every glyph is an `.img-frame-landscape.sm` — 30% of its cell —
+   so it scales with the column instead of holding a fixed 121px; the partner
+   marks are `.logo-wrapper.sm`, 80% of the cell. Below 992px both grids drop to
+   one column and every method takes its own row: a fixed-width wrapped row
+   left `/` 1,063px short of the original at 991 and 729px at 767. */
 .section-payments__methods {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 3rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--bds-space-1200) var(--bds-space-500);
 }
 .section-payments__method {
   display: flex;
@@ -876,8 +880,47 @@
   gap: 1rem;
 }
 .section-payments__method-icon {
-  width: 7.5625rem;
+  width: 30%;
   height: auto;
+}
+.section-payments__method--logo .section-payments__method-icon {
+  width: 80%;
+}
+@media (max-width: 61.9375rem) {
+  .section-payments__methods {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--bds-space-400);
+  }
+  /* The gap between the original's two grids: its 16px row gap plus the
+     column's 40px, less the 16px the grid gap already gives. */
+  .section-payments__method:nth-child(3n + 4) {
+    margin-top: var(--bds-space-600);
+  }
+  /* `.logo-wrapper.sm` turns into a 1fr 1fr grid here and the mark fills only
+     its first track, so the original sets it left of centre inside a centred
+     80% box. */
+  .section-payments__method--logo .section-payments__method-icon,
+  .section-payments__method--logo .section-payments__method-label {
+    align-self: flex-start;
+    width: calc((80% - var(--bds-space-1000)) / 2);
+    margin-inline-start: 10%;
+  }
+}
+/* The original's `.layout-3-col` takes a -10px block margin here, which closes
+   the space between its two grids to 21px. */
+@media (max-width: 47.9375rem) {
+  .section-payments__method:nth-child(3n + 4) {
+    margin-top: 0.3125rem;
+  }
+}
+/* `.logo-wrapper` is flex again at 479 and the mark fills the centred 80% box. */
+@media (max-width: 29.9375rem) {
+  .section-payments__method--logo .section-payments__method-icon,
+  .section-payments__method--logo .section-payments__method-label {
+    align-self: center;
+    width: 80%;
+    margin-inline-start: 0;
+  }
 }
 .section-payments__method-label {
   color: var(--bds-text-secondary);

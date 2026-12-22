@@ -738,7 +738,14 @@ function Payments({ section }: { section: PaymentsSection }) {
           a financing partner's logo — above its label. */}
       <ul className="section-payments__methods">
         {section.methods.map((method) => (
-          <li key={method.label} className="section-payments__method">
+          <li
+            key={method.label}
+            className={
+              method.logo
+                ? 'section-payments__method section-payments__method--logo'
+                : 'section-payments__method'
+            }
+          >
             {method.icon ? (
               <Image
                 className="section-payments__method-icon"
