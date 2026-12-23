@@ -750,12 +750,14 @@ function Payments({ section }: { section: PaymentsSection }) {
               <Image
                 className="section-payments__method-icon"
                 src={method.icon}
-                alt=""
+                alt={method.labelHidden ? method.label : ''}
                 width={121}
                 height={81}
               />
             ) : null}
-            <span className="section-payments__method-label">{method.label}</span>
+            {method.labelHidden ? null : (
+              <span className="section-payments__method-label">{method.label}</span>
+            )}
           </li>
         ))}
       </ul>

@@ -284,6 +284,9 @@ export interface PaymentMethod {
   /** A financing partner's wordmark (the original's `.logo-wrapper.sm`), sized
    *  to 80% of its cell rather than a glyph's 30%. */
   logo?: boolean;
+  /** The original shows the mark alone; `label` becomes its alt text, the
+   *  mark's only accessible name (tncld#307). */
+  labelHidden?: boolean;
 }
 
 export interface PaymentsSection {

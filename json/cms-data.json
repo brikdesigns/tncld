@@ -199,6 +199,10 @@
           "body": "We accept a wide range of insurance plans and offer a transparent, easy-to-understand Membership Plan for predictable care and savings, and provide CareCredit financing to make treatment accessible.",
           "methods": [
             {
+              "label": "Check",
+              "icon": "/images/check.svg"
+            },
+            {
               "label": "Credit / Debit card",
               "icon": "/images/debit.svg"
             },
@@ -207,22 +211,21 @@
               "icon": "/images/cash.svg"
             },
             {
-              "label": "Check",
-              "icon": "/images/check.svg"
-            },
-            {
               "label": "CareCredit",
               "icon": "/images/care-credit-logo.svg",
-              "logo": true
+              "logo": true,
+              "labelHidden": true
             },
             {
-              "label": "Membership Plan",
+              "label": "Cherry payment plans",
               "icon": "/images/cherry-logo.svg",
-              "logo": true
+              "logo": true,
+              "labelHidden": true
             },
             {
               "label": "Apple Pay",
-              "icon": "/images/ApplePay.svg"
+              "icon": "/images/ApplePay.svg",
+              "labelHidden": true
             }
           ]
         },
