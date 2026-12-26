@@ -1,0 +1,48 @@
+name: CI (lint, typecheck, content, build)
+
+# Builds the Next.js rebuild on every PR into `staging`, so a PR cannot merge
+# with a broken lint, type, content or build step (tncld#116). The a11y gate
+# (a11y.yml) only runs on the `staging` -> `main` promotion PR and is separate.
+
+on:
+  pull_request:
+    branches:
+      - staging
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # @brikdesigns/bds is on GitHub Packages; the repo's .npmrc reads this token.
+      - name: Install dependencies
+        env:
+          PACKAGES_READ_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Check content
+        run: npm run check:content
+
+      - name: Build
+        run: npm run build
