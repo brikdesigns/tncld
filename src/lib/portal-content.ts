@@ -1,4 +1,4 @@
-import { contentFromPortal, PORTAL_PROJECT_ID } from '../../scripts/lib/portal-cms-map.mjs';
+import { contentFromPortal, DETAIL_COLLECTIONS, PORTAL_PROJECT_ID } from '../../scripts/lib/portal-cms-map.mjs';
 import { createPublicClient } from './supabase/server';
 
 /**
@@ -38,7 +38,13 @@ export async function loadPortalContent(): Promise<unknown> {
       'content: TNCLD_CONTENT_SOURCE=portal needs NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY',
     );
   }
-  const [pages, sections, footer, header] = await Promise.all([
+  type DetailEntry = { title: string; slug: string; data: unknown; sort_order: number };
+  const detailEntries = Promise.all(
+    DETAIL_COLLECTIONS.map(({ slug }) =>
+      readAll<DetailEntry>('cms_public_v1_entries', 'title, slug, data, sort_order', { collection_slug: slug }),
+    ),
+  );
+  const [pages, sections, footer, header, details] = await Promise.all([
     readAll<{ path: string; sort_order: number }>('cms_public_v1_pages', 'path, sort_order'),
     readAll<{ page_path: string; section_type: string; content: unknown; sort_order: number }>(
       'cms_public_v1_sections',
@@ -52,11 +58,13 @@ export async function loadPortalContent(): Promise<unknown> {
       collection_slug: 'site-settings',
       slug: 'header',
     }),
+    detailEntries,
   ]);
   return contentFromPortal({
     pages,
     sections,
     footer: footer[0]?.data ?? null,
     header: header[0]?.data ?? null,
+    details: Object.fromEntries(DETAIL_COLLECTIONS.map(({ key }, i) => [key, details[i]])),
   });
 }
