@@ -5,6 +5,8 @@
  * `supabase/data-ops/<stem>.sql` file for brik-client-portal.
  *
  *   node scripts/build-portal-seed.mjs --out <path>.sql
+
+ *   node scripts/build-portal-seed.mjs --out <path>.sql --resync   # replace rows a first seed wrote
  *   node scripts/build-portal-seed.mjs --plan            # print the page plan only
  *
  * Section shapes go through scripts/lib/portal-cms-map.mjs. The op writes
@@ -127,7 +129,10 @@ function jsonLit(v) {
   return `${TAG}${text}${TAG}::jsonb`;
 }
 
-export function buildSql(plan, { stem }) {
+/** Rows a prod project holds before the resync: 27 pages + 1 collection (read 2026-12-26, tncld#55). */
+export const RESYNC_PRECOUNT = 28;
+
+export function buildSql(plan, { stem, resync = false }) {
   const P = lit(PROJECT_ID);
   const sectionCount = plan.pages.reduce((n, p) => n + p.sections.length, 0);
   const collectionCount = plan.collections.length + 1;
@@ -166,11 +171,11 @@ ${Object.entries(NOT_SEEDED).map(([k, v]) => `--   dental.${k}: ${v}`).join('\n'
 --   Either one rolls the whole op back.
 --
 -- PRE-COUNT = CMS rows already on the project (pages + collections).
---   0 before; a re-run refuses on the count instead of writing.
+--   ${resync ? `${RESYNC_PRECOUNT} before (27 pages + 1 collection); a re-run refuses on the count instead of writing.` : '0 before; a re-run refuses on the count instead of writing.'}
 --   Client data: prod only; the staging line is the parser's, never run.
 --
 -- @expect staging: 0
--- @expect production: 0
+-- @expect production: ${resync ? RESYNC_PRECOUNT : 0}
 -- @precount
 SELECT (SELECT count(*) FROM public.project_pages WHERE project_id = ${P})
      + (SELECT count(*) FROM public.cms_collections WHERE project_id = ${P})
@@ -185,6 +190,24 @@ BEGIN
   END IF;
 END $guard$;
 `);
+
+  if (resync) {
+    out.push(`-- RESYNC: replace the project's CMS rows with the plan below. Refuses when any
+-- row was edited after it was seeded, so a portal-side edit is never overwritten.
+DO $guard$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.page_sections WHERE project_id = ${P} AND updated_at > created_at + interval '1 minute')
+  OR EXISTS (SELECT 1 FROM public.project_pages WHERE project_id = ${P} AND updated_at > created_at + interval '1 minute')
+  OR EXISTS (SELECT 1 FROM public.cms_entries WHERE project_id = ${P} AND updated_at > created_at + interval '1 minute')
+  OR EXISTS (SELECT 1 FROM public.cms_collections WHERE project_id = ${P} AND updated_at > created_at + interval '1 minute')
+  THEN
+    RAISE EXCEPTION 'project ${PROJECT_ID} has CMS rows edited since the seed; resync would overwrite them';
+  END IF;
+END $guard$;
+DELETE FROM public.cms_collections WHERE project_id = ${P};  -- cascades to cms_entries
+DELETE FROM public.project_pages WHERE project_id = ${P};    -- cascades to page_sections, content_versions
+`);
+  }
 
   for (const p of plan.pages) {
     const parent = p.parent
@@ -266,12 +289,12 @@ function main() {
   }
   const i = args.indexOf('--out');
   if (i < 0 || !args[i + 1]) {
-    console.error('usage: node scripts/build-portal-seed.mjs --out <dir>/<YYYY-MM-DD>_<slug>.sql | --plan');
+    console.error('usage: node scripts/build-portal-seed.mjs --out <dir>/<YYYY-MM-DD>_<slug>.sql [--resync] | --plan');
     process.exit(2);
   }
   const outPath = args[i + 1];
   const stem = path.basename(outPath, '.sql');
-  writeFileSync(outPath, buildSql(plan, { stem }));
+  writeFileSync(outPath, buildSql(plan, { stem, resync: args.includes('--resync') }));
   console.log(`wrote ${outPath}`);
 }
 
