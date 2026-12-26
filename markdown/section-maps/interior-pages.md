@@ -178,10 +178,5 @@ choreography is the reason to run it per page rather than pattern-match from
 
 ## Known gaps, tracked elsewhere
 
-- **`/services/sedation-dentistry` 404s.** The original lists Sedation
-  Dentistry and links that page; the rebuild's `serviceDetails` has no such
-  entry (and carries `dental-implants`, which the original's /services page does
-  not list). The link is reproduced faithfully and the missing page is filed
-  under the content work, not patched over here.
 - **The `technologyDetails` key `same-day-crowns-cerec` was renamed `cerec`**
   so `/technology/cerec` — the URL the original links — resolves.

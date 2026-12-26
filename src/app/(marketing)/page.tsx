@@ -12,7 +12,7 @@ import { PageSections } from '@/components/sections/PageSections';
  * `src/components/sections` render whatever the source holds and never hardcode
  * copy; refining placeholder-adjacent copy is tracked in tncld#56.
  */
-export default function Home() {
-  const home = getHomeContent();
+export default async function Home() {
+  const home = await getHomeContent();
   return <PageSections sections={home.sections} images={home.images} />;
 }

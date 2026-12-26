@@ -54,18 +54,6 @@ const nextConfig = {
         destination: '/legal/accessibility',
         permanent: true,
       },
-
-      // --- Temporary: the page is owed, it just is not built yet. ---------
-      // #127 (/services/sedation-dentistry) owns the real page. Sending it to
-      // the parent index keeps cutover free of hard 404s without teaching a
-      // crawler that the URL is gone — DELETE the entry as its page lands, or
-      // the real route will be shadowed (redirects are checked BEFORE the
-      // filesystem).
-      {
-        source: '/services/sedation-dentistry',
-        destination: '/services',
-        permanent: false,
-      },
     ];
   },
   async headers() {

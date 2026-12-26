@@ -35,16 +35,16 @@ const FIELDS: FormField[] = [
  * details come from the migrated `contact` content (empty until tncld#56) and
  * render only when present; the submit is disabled until a practice email lands.
  */
-export default function ContactPage() {
+export default async function ContactPage() {
   return (
     <FormPage
-      title="Contact us"
+      title="Have a question for us? Go for it."
       lede="Have a question about laser dentistry? Leave your name and number and our team will call you back."
       formLabel="Contact form"
       fields={FIELDS}
       submitLabel="Request a call"
       emailSubject="Website contact — callback request"
-      contact={getContactContent()}
+      contact={await getContactContent()}
     />
   );
 }

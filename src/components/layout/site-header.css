@@ -16,6 +16,71 @@
   margin: 0 auto;
   padding: 1rem 1.5rem;
 }
+/* Utility bar above the nav (tncld#304), measured on LIVE: at 1440 a 44px row
+   right-aligned in live's 1280px container, 12px-padded links, 10.26px bold
+   labels; at 991 a 36px centred row with 8px padding and 11.54px labels; at
+   767 and below the three links stack, centred, 4px apart, in a 132px band.
+   --bds-label-tiny / --bds-label-xs are those two sizes on the BDS ladder. */
+.site-header__utility {
+  max-width: 80rem;
+  margin: 0 auto;
+}
+.site-header__utility-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+.site-header__utility-link {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0.75rem;
+  border-radius: 4px;
+  color: var(--bds-text-primary);
+  font-family: var(--bds-font-family-label);
+  font-size: var(--bds-label-tiny);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.site-header__utility-link:hover {
+  text-decoration: underline;
+}
+.site-header__utility-link:focus-visible {
+  outline: 2px solid var(--bds-border-focus);
+  outline-offset: -2px;
+}
+.site-header__utility-icon {
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 61.9375rem) {
+  .site-header__utility-list {
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .site-header__utility-link {
+    padding: 0.5rem;
+    font-size: var(--bds-label-xs);
+  }
+}
+@media (max-width: 47.9375rem) {
+  .site-header__utility {
+    padding: 0.5rem 1rem;
+  }
+  .site-header__utility-list {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
 /* Holds the logo lockup (tncld#94). Height matches the original's header mark;
    width follows the 204x62 aspect so the SVG never distorts. */
 .site-header__brand {

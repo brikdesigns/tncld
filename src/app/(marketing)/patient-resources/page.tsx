@@ -15,7 +15,7 @@ export const metadata: Metadata = {
  * child resource pages (new-patients, membership-plan, payments-and-insurance,
  * faqs) still render through the ResourcePage template at ./[slug].
  */
-export default function PatientResourcesHubPage() {
-  const page = getSectionPage('patient-resources');
+export default async function PatientResourcesHubPage() {
+  const page = await getSectionPage('patient-resources');
   return <PageSections sections={page.sections} images={page.images} />;
 }

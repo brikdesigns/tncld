@@ -16,7 +16,7 @@ export const metadata: Metadata = {
  * every service photo, both per-service buttons and the closing CTA. Copy is
  * the live original's, read from the Webflow Data API.
  */
-export default function ServicesPage() {
-  const page = getSectionPage('services');
+export default async function ServicesPage() {
+  const page = await getSectionPage('services');
   return <PageSections sections={page.sections} images={page.images} />;
 }

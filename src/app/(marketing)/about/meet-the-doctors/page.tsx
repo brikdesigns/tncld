@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  * note called the headshots client-blocked, but they are in the checked-in
  * Webflow export, and are now in `public/images`.
  */
-export default function MeetTheDoctorsPage() {
-  const page = getSectionPage('meet-the-doctors');
+export default async function MeetTheDoctorsPage() {
+  const page = await getSectionPage('meet-the-doctors');
   return <PageSections sections={page.sections} images={page.images} />;
 }

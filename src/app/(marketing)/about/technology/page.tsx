@@ -17,7 +17,7 @@ export const metadata: Metadata = {
  * Composed from `dental.sectionPages.technology`: an interior hero, one split
  * per technology, the practice's reviews band, and the large closing CTA.
  */
-export default function TechnologyPage() {
-  const page = getSectionPage('technology');
+export default async function TechnologyPage() {
+  const page = await getSectionPage('technology');
   return <PageSections sections={page.sections} images={page.images} />;
 }

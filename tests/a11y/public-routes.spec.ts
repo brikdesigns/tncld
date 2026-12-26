@@ -33,6 +33,7 @@ const PUBLIC_ROUTES: SweepRoute[] = [
   { path: '/services/invisalign', name: 'Services — Invisalign' },
   { path: '/services/preventative-dentistry', name: 'Services — Preventative Dentistry' },
   { path: '/services/restorative-dentistry', name: 'Services — Restorative Dentistry' },
+  { path: '/services/sedation-dentistry', name: 'Services — Sedation Dentistry' },
   { path: '/technology/cerec', name: 'Technology — CEREC' },
   { path: '/technology/digital-imaging', name: 'Technology — Digital Imaging' },
   { path: '/technology/laser-dentistry', name: 'Technology — Laser Dentistry' },

@@ -20,8 +20,8 @@ const NOT_CHILDREN = new Set([
 // Only the migrated resource slugs exist; anything else 404s.
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return getResourceSlugs()
+export async function generateStaticParams() {
+  return (await getResourceSlugs())
     .filter((slug) => !NOT_CHILDREN.has(slug))
     .map((slug) => ({ slug }));
 }
@@ -32,7 +32,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const page = getResourcePage(slug);
+  const page = await getResourcePage(slug);
   if (!page) return {};
   return { title: page.title, description: page.lede };
 }
@@ -49,7 +49,7 @@ export default async function PatientResourceChildPage({
 }) {
   const { slug } = await params;
   if (NOT_CHILDREN.has(slug)) notFound();
-  const page = getResourcePage(slug);
+  const page = await getResourcePage(slug);
   if (!page) notFound();
   return <ResourcePage page={page} />;
 }

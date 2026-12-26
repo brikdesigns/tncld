@@ -20,7 +20,7 @@ export const metadata: Metadata = {
  * `modal-gallery` section holding stray doctor-bio copy; it never renders and
  * is not carried over.
  */
-export default function TourOurOfficePage() {
-  const page = getSectionPage('tour-our-office');
+export default async function TourOurOfficePage() {
+  const page = await getSectionPage('tour-our-office');
   return <PageSections sections={page.sections} images={page.images} />;
 }

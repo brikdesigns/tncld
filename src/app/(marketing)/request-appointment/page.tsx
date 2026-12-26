@@ -48,16 +48,16 @@ const FIELDS: FormField[] = [
  * tncld#56) and render only when present; the submit is disabled until a
  * practice email lands.
  */
-export default function RequestAppointmentPage() {
+export default async function RequestAppointmentPage() {
   return (
     <FormPage
-      title="Request an appointment"
+      title="Request Appointment"
       lede="Leave your name and number and the best time to reach you. We'll call to schedule your visit."
       formLabel="Appointment request form"
       fields={FIELDS}
       submitLabel="Request a call"
       emailSubject="Website appointment — callback request"
-      contact={getContactContent()}
+      contact={await getContactContent()}
     />
   );
 }

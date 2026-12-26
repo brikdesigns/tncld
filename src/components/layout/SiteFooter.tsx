@@ -25,8 +25,8 @@ import './site-footer.css';
  * <nav>s, no runtime a11y JS. Hours are a <dl>, not a <nav>, because they are
  * name/value content rather than navigation.
  */
-export function SiteFooter() {
-  const { blurb, groups, social, hours } = getFooterContent();
+export async function SiteFooter() {
+  const { blurb, groups, social, hours } = await getFooterContent();
 
   return (
     <footer className="site-footer">
