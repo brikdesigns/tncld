@@ -157,8 +157,8 @@ export function typedSectionFromPortal(content) {
 }
 
 /**
- * A markdown page (`pages`, `serviceDetails`, `technologyDetails`):
- * `{ title, lede, sections: [{ title?, body, href? }] }`. The page's own
+ * A markdown page (`pages`): `{ title, lede, sections: [{ title?, body,
+ * href? }] }`. The page's own
  * title and lede become an `intro` section so the editor can edit the h1.
  */
 export function markdownPageToPortal(page) {
@@ -187,6 +187,50 @@ export function markdownPageFromPortal(sections) {
 }
 
 /**
+ * The collections TNCLD's Webflow site keeps, carried over as portal
+ * collections (tncld#317): one entry per detail page, rendered through one
+ * route template each. `key` is the group in `dental`; `route` is its URL base.
+ */
+export const DETAIL_COLLECTIONS = [
+  {
+    key: 'serviceDetails',
+    slug: 'services',
+    name: 'Services',
+    singular: 'Service',
+    type: 'services',
+    route: '/services',
+    description: 'One entry per service detail page (/services/<slug>).',
+  },
+  {
+    key: 'technologyDetails',
+    slug: 'technologies',
+    name: 'Technologies',
+    singular: 'Technology',
+    type: 'generic',
+    route: '/technology',
+    description: 'One entry per technology detail page (/technology/<slug>).',
+  },
+];
+
+/**
+ * The fields the portal's entry editor shows. It edits string values only
+ * (brik-client-portal `src/components/content/cms-entry-draft.ts`), so the
+ * `sections` list rides in `data` untouched until brik-client-portal#8848.
+ */
+export const DETAIL_FIELD_SCHEMA = [{ key: 'lede', label: 'Lede', type: 'text' }];
+
+/** A detail page `{ title, lede, sections }` → a `cms_entries` row. */
+export function detailEntryToPortal(slug, page, sortOrder) {
+  const { title, ...data } = page;
+  return { title, slug, data, sort_order: sortOrder };
+}
+
+/** A `cms_public_v1_entries` row → the detail page it was seeded from. */
+export function detailEntryFromPortal(entry) {
+  return { title: entry.title, ...entry.data };
+}
+
+/**
  * The seed stores every `image` as the path it named, so a page read back has
  * no `images` map. The renderer looks each one up as `images[image]`; mapping
  * every path to itself gives it the same value the file-based read gives.
@@ -211,10 +255,12 @@ const bySortOrder = (a, b) => a.sort_order - b.sort_order;
  * `pages` are `cms_public_v1_pages` rows (`path`, `sort_order`), `sections`
  * are `cms_public_v1_sections` rows (`page_path`, `section_type`, `content`,
  * `sort_order`), `footer` and `header` are the `site-settings/footer` and
- * `site-settings/header` entries' `data`.
+ * `site-settings/header` entries' `data`, and `details` holds each detail
+ * collection's `cms_public_v1_entries` rows (`title`, `slug`, `data`,
+ * `sort_order`) under its group key.
  * A page whose path has no TNCLD route is skipped: the site cannot render it.
  */
-export function contentFromPortal({ pages, sections, footer, header }) {
+export function contentFromPortal({ pages, sections, footer, header, details = {} }) {
   const rowsByPath = new Map();
   for (const s of [...sections].sort(bySortOrder)) {
     if (!rowsByPath.has(s.page_path)) rowsByPath.set(s.page_path, []);
@@ -255,9 +301,12 @@ export function contentFromPortal({ pages, sections, footer, header }) {
     if (child === undefined) {
       if (top === 'services' || top === 'patient-resources') dental.sectionPages[top] = typed(path);
     } else if (top === 'about') dental.sectionPages[child] = typed(path);
-    else if (top === 'services') dental.serviceDetails[child] = markdown(path);
     else if (top === 'patient-resources') dental.pages[child] = markdown(path);
-    else if (top === 'technology') dental.technologyDetails[child] = markdown(path);
+  }
+  for (const { key, slug } of DETAIL_COLLECTIONS) {
+    const entries = details[key] ?? [];
+    if (!entries.length) throw new Error(`content: no published entries in the ${slug} collection`);
+    for (const entry of [...entries].sort(bySortOrder)) dental[key][entry.slug] = detailEntryFromPortal(entry);
   }
   return dental;
 }

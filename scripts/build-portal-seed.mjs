@@ -15,6 +15,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  DETAIL_COLLECTIONS,
+  DETAIL_FIELD_SCHEMA,
+  detailEntryToPortal,
   imageKeysUsed,
   markdownPageToPortal,
   PORTAL_PROJECT_ID,
@@ -60,7 +63,10 @@ function typedSections(group) {
   }));
 }
 
-/** The page plan: one row per route TNCLD renders from `cms-data.json`. */
+/**
+ * The seed plan: one page per route TNCLD renders from its own sections, and
+ * one collection entry per service and technology detail page.
+ */
 export function buildPlan(dental) {
   for (const k of Object.keys(dental)) {
     if (!SEEDED.includes(k) && !(k in NOT_SEEDED)) throw new Error(`dental.${k} is neither seeded nor listed as left out`);
@@ -81,16 +87,9 @@ export function buildPlan(dental) {
     add({ path: `/about/${k}`, slug: k, title: pageName(k), parent: '/about', depth: 1, sections: typedSections(sp[k]) });
   }
   add({ path: '/services', slug: 'services', title: 'Services', in_nav: true, sections: typedSections(sp.services) });
-  for (const [k, v] of Object.entries(dental.serviceDetails)) {
-    add({ path: `/services/${k}`, slug: k, title: pageName(k), parent: '/services', depth: 1, sections: markdownPageToPortal(v) });
-  }
   add({ path: '/patient-resources', slug: 'patient-resources', title: 'Patient Resources', in_nav: true, sections: typedSections(sp['patient-resources']) });
   for (const [k, v] of Object.entries(dental.pages)) {
     add({ path: `/patient-resources/${k}`, slug: k, title: pageName(k), parent: '/patient-resources', depth: 1, sections: markdownPageToPortal(v) });
-  }
-  // No /technology route exists; these detail pages hang off the site root.
-  for (const [k, v] of Object.entries(dental.technologyDetails)) {
-    add({ path: `/technology/${k}`, slug: k, title: pageName(k), sections: markdownPageToPortal(v) });
   }
   const siblings = new Map();
   for (const p of pages) {
@@ -104,7 +103,13 @@ export function buildPlan(dental) {
       sort_order: i,
     }));
   }
-  return { pages, footer: dental.footer, header: dental.header };
+  // Service and technology detail pages are collection entries, as they are
+  // on the Webflow site (tncld#317); each renders through one route template.
+  const collections = DETAIL_COLLECTIONS.map((c) => ({
+    ...c,
+    entries: Object.entries(dental[c.key]).map(([k, v], i) => detailEntryToPortal(k, v, i)),
+  }));
+  return { pages, collections, footer: dental.footer, header: dental.header };
 }
 
 function displayName(s) {
@@ -125,6 +130,8 @@ function jsonLit(v) {
 export function buildSql(plan, { stem }) {
   const P = lit(PROJECT_ID);
   const sectionCount = plan.pages.reduce((n, p) => n + p.sections.length, 0);
+  const collectionCount = plan.collections.length + 1;
+  const entryCount = plan.collections.reduce((n, c) => n + c.entries.length, 0) + 2;
   const out = [];
   out.push(`-- ${stem}.sql
 -- Part of brikdesigns/tncld#55 (AC1) and brikdesigns/brik-client-portal#3538.
@@ -132,9 +139,9 @@ export function buildSql(plan, { stem }) {
 -- WHAT
 --   Seed Tennessee Centers for Laser Dentistry's site content into the portal
 --   CMS, on its web-design setup project (web-design-setup-e784ad7f):
---   ${plan.pages.length} project_pages, ${sectionCount} page_sections, and one cms_collection
---   ("Site Settings") holding the footer and the header's utility bar as two
---   published cms_entries.
+--   ${plan.pages.length} project_pages, ${sectionCount} page_sections, and ${collectionCount} cms_collections:
+${plan.collections.map((c) => `--   "${c.name}" (${c.entries.length} published cms_entries, one per ${c.route}/<slug> page),`).join('\n')}
+--   "Site Settings" (the footer and the header's utility bar, 2 entries).
 --   Every page and section is content_status 'approved'. Nothing is public:
 --   the project's public_cms_read stays false, so the anon views return none
 --   of it until that flag is turned on.
@@ -155,7 +162,7 @@ ${Object.entries(NOT_SEEDED).map(([k, v]) => `--   dental.${k}: ${v}`).join('\n'
 -- GUARD
 --   The first DO block raises unless the project belongs to
 --   ${COMPANY_SLUG}. The last raises unless exactly
---   ${plan.pages.length} pages, ${sectionCount} sections, 1 collection and 1 entry exist on it.
+--   ${plan.pages.length} pages, ${sectionCount} sections, ${collectionCount} collections and ${entryCount} entries exist on it.
 --   Either one rolls the whole op back.
 --
 -- PRE-COUNT = CMS rows already on the project (pages + collections).
@@ -214,16 +221,32 @@ SELECT c.id, c.project_id, c.company_id, v.title, v.slug, v.data, 'published', n
     ('Header', 'header', ${jsonLit(plan.header)})
   ) AS v(title, slug, data)
  WHERE c.project_id = ${P} AND c.slug = 'site-settings';
+`);
 
-DO $guard$
+  for (const c of plan.collections) {
+    out.push(`-- ${c.name}: one entry per ${c.route}/<slug> page.
+INSERT INTO public.cms_collections (project_id, company_id, name, slug, singular_name, description, collection_type, field_schema, max_entries)
+SELECT p.id, p.company_id, ${lit(c.name)}, ${lit(c.slug)}, ${lit(c.singular)}, ${lit(c.description)}, ${lit(c.type)}, ${jsonLit(DETAIL_FIELD_SCHEMA)}, NULL
+  FROM public.projects p WHERE p.id = ${P};
+INSERT INTO public.cms_entries (collection_id, project_id, company_id, title, slug, data, sort_order, status, published_at)
+SELECT c.id, c.project_id, c.company_id, v.title, v.slug, v.data, v.sort_order, 'published', now()
+  FROM public.cms_collections c,
+  (VALUES
+${c.entries.map((e) => `    (${lit(e.title)}, ${lit(e.slug)}, ${jsonLit(e.data)}, ${e.sort_order})`).join(',\n')}
+  ) AS v(title, slug, data, sort_order)
+ WHERE c.project_id = ${P} AND c.slug = ${lit(c.slug)};
+`);
+  }
+
+  out.push(`DO $guard$
 DECLARE pages int; sections int; collections int; entries int;
 BEGIN
   SELECT count(*) INTO pages FROM public.project_pages WHERE project_id = ${P};
   SELECT count(*) INTO sections FROM public.page_sections WHERE project_id = ${P};
   SELECT count(*) INTO collections FROM public.cms_collections WHERE project_id = ${P};
   SELECT count(*) INTO entries FROM public.cms_entries WHERE project_id = ${P};
-  IF pages <> ${plan.pages.length} OR sections <> ${sectionCount} OR collections <> 1 OR entries <> 2 THEN
-    RAISE EXCEPTION 'seed wrote % pages, % sections, % collections, % entries; expected ${plan.pages.length}, ${sectionCount}, 1, 2',
+  IF pages <> ${plan.pages.length} OR sections <> ${sectionCount} OR collections <> ${collectionCount} OR entries <> ${entryCount} THEN
+    RAISE EXCEPTION 'seed wrote % pages, % sections, % collections, % entries; expected ${plan.pages.length}, ${sectionCount}, ${collectionCount}, ${entryCount}',
       pages, sections, collections, entries;
   END IF;
 END $guard$;
@@ -237,6 +260,7 @@ function main() {
   const plan = buildPlan(dental);
   if (args.includes('--plan')) {
     for (const p of plan.pages) console.log(`${p.path}\t${p.title}\t${p.sections.length} sections`);
+    for (const c of plan.collections) console.log(`${c.name}\t${c.entries.length} entries\t${c.route}/<slug>`);
     console.log(`${plan.pages.length} pages, ${plan.pages.reduce((n, p) => n + p.sections.length, 0)} sections, footer + header entries`);
     return;
   }

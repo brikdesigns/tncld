@@ -15,6 +15,10 @@ import { fileURLToPath } from 'node:url';
 import { buildPlan, buildSql } from './build-portal-seed.mjs';
 import {
   contentFromPortal,
+  DETAIL_COLLECTIONS,
+  DETAIL_FIELD_SCHEMA,
+  detailEntryFromPortal,
+  detailEntryToPortal,
   markdownPageFromPortal,
   markdownPageToPortal,
   resolveImages,
@@ -70,7 +74,7 @@ for (const [name, group] of typedGroups) {
   });
 }
 
-for (const group of ['pages', 'serviceDetails', 'technologyDetails']) {
+for (const group of ['pages']) {
   for (const [k, page] of Object.entries(dental[group])) {
     const seeded = markdownPageToPortal(page);
     assert.deepStrictEqual(markdownPageFromPortal(seeded), page, `${group}.${k} seed read-back`);
@@ -78,6 +82,32 @@ for (const group of ['pages', 'serviceDetails', 'technologyDetails']) {
     assert.deepStrictEqual(markdownPageFromPortal(saved), page, `${group}.${k} after editor save`);
     checked += seeded.length;
   }
+}
+
+/**
+ * An unchanged save through the portal's entry editor: `entryDraftFrom` then
+ * `entryWrite`, brik-client-portal src/components/content/cms-entry-draft.ts.
+ * It writes each string-valued schema field back and leaves every other key.
+ */
+function entryEditorSave(entry) {
+  const fields = {};
+  for (const f of DETAIL_FIELD_SCHEMA) {
+    const v = entry.data[f.key];
+    if (v === undefined || v === null || typeof v === 'string') fields[f.key] = typeof v === 'string' ? v : '';
+  }
+  return { ...entry, data: { ...entry.data, ...fields } };
+}
+
+let entriesChecked = 0;
+for (const { key } of DETAIL_COLLECTIONS) {
+  Object.entries(dental[key]).forEach(([k, page], i) => {
+    const entry = detailEntryToPortal(k, page, i);
+    assert.equal(entry.slug, k, `${key}.${k} keeps its URL slug`);
+    assert.equal(typeof entry.data.lede, 'string', `${key}.${k} lede opens filled in the entry editor`);
+    assert.deepStrictEqual(detailEntryFromPortal(entry), page, `${key}.${k} entry read-back`);
+    assert.deepStrictEqual(detailEntryFromPortal(entryEditorSave(entry)), page, `${key}.${k} after entry editor save`);
+    entriesChecked++;
+  });
 }
 
 // The plan: one row per route, unique paths and section keys, parents first.
@@ -92,15 +122,24 @@ for (const p of plan.pages) {
 const expectedRoutes = [
   '/', '/about', '/services', '/patient-resources',
   ...['meet-the-doctors', 'technology', 'tour-our-office', 'training-center', 'why-laser-dentistry'].map((k) => `/about/${k}`),
-  ...Object.keys(dental.serviceDetails).map((k) => `/services/${k}`),
   ...Object.keys(dental.pages).map((k) => `/patient-resources/${k}`),
-  ...Object.keys(dental.technologyDetails).map((k) => `/technology/${k}`),
 ];
-assert.deepStrictEqual([...paths].sort(), [...expectedRoutes].sort(), 'every content route is seeded, and nothing else');
+assert.deepStrictEqual([...paths].sort(), [...expectedRoutes].sort(), 'every page route is seeded, and nothing else');
+// Webflow's Services (7) and Technologies (4) collections, and no Blog (tncld#317).
+assert.deepStrictEqual(
+  plan.collections.map((c) => [c.slug, c.entries.length]),
+  [['services', 7], ['technologies', 4]],
+  'the detail collections and their entry counts',
+);
+for (const c of plan.collections) {
+  assert.deepStrictEqual(c.entries.map((e) => e.slug), Object.keys(dental[c.key]), `${c.slug}: one entry per detail page, in order`);
+  assert.ok(!paths.some((p) => p.startsWith(`${c.route}/`)), `${c.slug}: no detail page is also seeded as a page`);
+}
 assert.deepStrictEqual(plan.footer, dental.footer, 'footer is seeded as it is');
 assert.deepStrictEqual(plan.header, dental.header, 'header is seeded as it is');
 const sql = buildSql(plan, { stem: '2026-01-01_test' });
 assert.match(sql, /-- @expect production: 0/);
+assert.match(sql, /collections <> 3 OR entries <> 13 THEN/, 'the op guards on 3 collections and 13 entries');
 assert.equal(plan.pages.reduce((n, p) => n + p.sections.length, 0), checked, 'every checked section is in the plan');
 
 // The read path (AC2): the seeded rows, as the public views return them,
@@ -132,11 +171,14 @@ function viewRows(save) {
       .reverse(),
     footer: plan.footer,
     header: plan.header,
+    details: Object.fromEntries(plan.collections.map((c) => [c.key, [...c.entries].reverse()])),
   };
   return JSON.parse(JSON.stringify(rows)); // jsonb drops `undefined`, as the views do
 }
-for (const [label, save] of [['raw', (c) => c], ['after editor save', editorSave]]) {
-  const read = contentFromPortal(viewRows(save));
+for (const [label, save, saveEntry] of [['raw', (c) => c, (e) => e], ['after editor save', editorSave, entryEditorSave]]) {
+  const rows = viewRows(save);
+  for (const k of Object.keys(rows.details)) rows.details[k] = rows.details[k].map(saveEntry);
+  const read = contentFromPortal(rows);
   assert.deepStrictEqual(renderedGroup(read.home), renderedGroup(dental.home), `home reads back (${label})`);
   assert.deepStrictEqual(renderedGroup(read.about), renderedGroup(dental.about), `about reads back (${label})`);
   assert.deepStrictEqual(Object.keys(read.sectionPages).sort(), Object.keys(dental.sectionPages).sort(), `sectionPages keys (${label})`);
@@ -152,9 +194,14 @@ for (const [label, save] of [['raw', (c) => c], ['after editor save', editorSave
   assert.deepStrictEqual(read.contact, dental.contact ?? {}, `contact reads back (${label})`);
 }
 assert.throws(
+  () => contentFromPortal({ ...viewRows((c) => c), details: {} }),
+  /no published entries in the services collection/,
+  'a read with no service entries fails loudly instead of dropping the detail pages',
+);
+assert.throws(
   () => contentFromPortal({ pages: [], sections: [], footer: null }),
   /public_cms_read/,
   'an empty read (project not public) fails loudly instead of rendering empty pages',
 );
 
-console.log(`ok — ${checked} sections across ${plan.pages.length} pages read back unchanged, raw and after an editor save; the read path assembles every route`);
+console.log(`ok — ${checked} sections across ${plan.pages.length} pages and ${entriesChecked} collection entries read back unchanged, raw and after an editor save; the read path assembles every route`);
