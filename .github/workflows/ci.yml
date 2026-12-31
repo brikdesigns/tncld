@@ -3,6 +3,10 @@ name: CI (lint, typecheck, content, build)
 # Builds the Next.js rebuild on every PR into `staging`, so a PR cannot merge
 # with a broken lint, type, content or build step (tncld#116). The a11y gate
 # (a11y.yml) only runs on the `staging` -> `main` promotion PR and is separate.
+#
+# Install, build and the unguarded-grep scan come from the shared workflow,
+# versioned with the BDS tag (brikdesigns/brik-bds#3880). Lint, typecheck and
+# content checks stay here as a site-only job.
 
 on:
   pull_request:
@@ -18,7 +22,14 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  site-ci:
+    uses: brikdesigns/brik-bds/.github/workflows/site-ci.yml@v0.301.0
+    with:
+      build-command: npm run build
+      a11y-routes: false
+    secrets: inherit
+
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,5 +55,15 @@ jobs:
       - name: Check content
         run: npm run check:content
 
-      - name: Build
-        run: npm run build
+  # `ci` is the required status check on `staging`. It stays a job of this repo
+  # so the check name does not change when the steps move out.
+  ci:
+    needs: [site-ci, checks]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        run: |
+          test "${{ needs.site-ci.result }}" = success
+          test "${{ needs.checks.result }}" = success
